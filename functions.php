@@ -1,8 +1,8 @@
 <?php
 /**
- * enqueue: /css と /js を自動＆ページ別で読み込み
- * + テーマの基本サポート
- * + プライバシーポリシーはページIDで厳密判定（bodyに is-privacy 付与）
+ * CLOSE UP AICHI テーマ
+ * - CSS/JS の読み込み（旧テーマCSS → hero → motion → theme の順で重ねる）
+ * - トップのヒーロー・カード用のデータ取得
  */
 
 if ( ! defined('THEME_VER') ) {
@@ -38,103 +38,50 @@ add_action('widgets_init', function () {
   ]);
 });
 
-/** CSS/JS 読み込み（ここを1つのフックに統一） */
+/** 記事テンプレート（ファイル名の表記ゆれ2候補）を使っている投稿か */
+function aichi_is_article(){
+  $tpl = get_page_template_slug( get_queried_object_id() );
+  return is_singular('post') && in_array($tpl, ['post-page-template.php', 'post-page-templat.php'], true);
+}
+
+/** プライバシーポリシーのページか（ページIDで厳密判定） */
+function aichi_is_privacy(){
+  $privacy_id = (int) get_option('wp_page_for_privacy_policy');
+  return $privacy_id && is_page($privacy_id);
+}
+
+/** CSS/JS 読み込み */
 add_action('wp_enqueue_scripts', function () {
   $uri = get_stylesheet_directory_uri();
-  $dir = get_stylesheet_directory();
+  $css = function ($handle, $file, $deps) use ($uri) {
+    wp_enqueue_style($handle, $uri . '/css/' . $file, $deps, theme_asset_ver('/css/' . $file));
+  };
 
-  /* --- CSS: reset → main → style.css --- */
-  if ( file_exists($dir.'/css/reset.css') ) {
-    wp_enqueue_style('theme-reset', $uri.'/css/reset.css', [], theme_asset_ver('/css/reset.css'));
-  }
-  if ( file_exists($dir.'/css/main.css') ) {
-    wp_enqueue_style('theme-main', $uri.'/css/main.css', ['theme-reset'], theme_asset_ver('/css/main.css'));
-  }
-  if ( file_exists($dir.'/style.css') ) {
-    wp_enqueue_style('theme-style', get_stylesheet_uri(), ['theme-main'], theme_asset_ver('/style.css'));
-  }
+  /* プライバシーだけは privacy.css を一番先に（後の main / theme が上書きする前提で作られている） */
+  if ( aichi_is_privacy() ) $css('page-privacy', 'privacy.css', []);
 
-  /* --- ページ別CSS（TOP / 固定ページスラッグ）--- */
-  if ( is_front_page() || is_home() ) {
-    if ( file_exists($dir.'/css/top.css') ) {
-      wp_enqueue_style('page-front', $uri.'/css/top.css', ['theme-style'], theme_asset_ver('/css/top.css'));
-    }
-  }
-  if ( is_page() ) {
-    $slug = get_post_field('post_name', get_queried_object_id());
-    if ( $slug === 'contact' && file_exists($dir.'/css/contact.css') ) {
-      wp_enqueue_style('page-contact', $uri.'/css/contact.css', ['theme-style'], theme_asset_ver('/css/contact.css'));
-    }
-    if ( $slug === 'person' && file_exists($dir.'/css/person.css') ) {
-      wp_enqueue_style('page-person', $uri.'/css/person.css', ['theme-style'], theme_asset_ver('/css/person.css'));
-    }
-  }
+  /* 土台：reset → main（全ページ共通・ヘッダー） */
+  $css('theme-reset', 'reset.css', []);
+  $css('theme-main',  'main.css',  ['theme-reset']);
+  $base = ['theme-main'];
 
-  /* --- 投稿テンプレ用CSS（Template Post Type: post）--- */
-  // 現在の投稿/固定ページに紐づくテンプレファイル名（例: 'post-page-template.php'）
-  $current_tpl = get_page_template_slug( get_queried_object_id() );
+  /* ページ別の旧テーマCSS */
+  if ( is_front_page() || is_home() ) { $css('page-front', 'top.css', $base); $base[] = 'page-front'; }
+  if ( aichi_is_article() )            { $css('page-post', 'person.css', $base); $base[] = 'page-post'; }
+  if ( is_page('contact') )            { $css('page-contact', 'contact.css', $base); $base[] = 'page-contact'; }
 
-  // あなたの投稿テンプレ名に合わせて判定（typo対策で2候補）
-  $is_post_custom_tpl = in_array($current_tpl, [
-    'post-page-template.php',
-    'post-page-templat.php', // もしこのファイル名で運用中なら拾う
-  ], true);
+  /* 新デザイン：hero（トップのみ）→ motion（動き・メニュー）→ theme（全体のトーン。最後に重ねる） */
+  if ( is_front_page() || is_home() ) { $css('theme-hero', 'hero.css', $base); $base[] = 'theme-hero'; }
+  $css('theme-motion', 'motion.css', $base);
+  $css('theme-tone',   'theme.css',  array_merge($base, ['theme-motion']));
 
-  if ( is_singular('post') && $is_post_custom_tpl ) {
-    // テンプレ専用CSS（/css/post-template.css）を読み込む
-    if ( file_exists($dir.'/css/person.css') ) {
-      wp_enqueue_style('post-template', $uri.'/css/person.css', ['theme-style'], theme_asset_ver('/css/person.css'));
-    }
-  }
-
-  // もし「投稿すべて」で共通CSSを当てたいなら、上の if とは別にこちらを使う
-  /*
-  if ( is_singular('post') && file_exists($dir.'/css/single.css') ) {
-    wp_enqueue_style('single-post', $uri.'/css/single.css', ['theme-style'], theme_asset_ver('/css/single.css'));
-  }
-  */
-
-  /* --- プライバシーポリシー（ページIDで厳密判定） --- */
-  $privacy_id = (int) get_option('wp_page_for_privacy_policy');
-  if ( $privacy_id && is_page($privacy_id) && file_exists($dir.'/css/privacy.css') ) {
-    wp_enqueue_style('page-privacy', $uri.'/css/privacy.css', ['theme-style'], theme_asset_ver('/css/privacy.css'));
-  }
-
-  /* --- JS --- */
-  // jQuery（WP同梱）
-  wp_enqueue_script('jquery');
-
-  // Slick（CDN） → 必要ならローカルに差し替えOK
-  wp_enqueue_style(
-    'slick-css',
-    'https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css',
-    [],
-    '1.8.1'
-  );
-  wp_enqueue_script(
-    'slick-js',
-    'https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js',
-    ['jquery'],
-    '1.8.1',
-    true
-  );
-
-  // top.js（Slickの後に実行）
-  if ( file_exists($dir.'/js/top.js') ) {
-    wp_enqueue_script('theme-top', $uri.'/js/top.js', ['jquery','slick-js'], theme_asset_ver('/js/top.js'), true);
-    wp_localize_script('theme-top', 'THEME_VARS', [
-      'siteUrl'  => home_url('/'),
-      'ajaxUrl'  => admin_url('admin-ajax.php'),
-      'themeUri' => $uri,
-      'env'      => wp_get_environment_type(),
-    ]);
-  }
+  /* 動き（依存なし・フッターで読み込み） */
+  wp_enqueue_script('theme-motion', $uri . '/js/motion.js', [], theme_asset_ver('/js/motion.js'), true);
 }, 20);
 
 /** プライバシーページ用の body クラス */
 add_filter('body_class', function($classes){
-  $privacy_id = (int) get_option('wp_page_for_privacy_policy');
-  if ( $privacy_id && is_page($privacy_id) ) $classes[] = 'is-privacy';
+  if ( aichi_is_privacy() ) $classes[] = 'is-privacy';
   return $classes;
 });
 
@@ -146,19 +93,89 @@ add_action('init', function () {
 });
 add_filter('upload_mimes', function($m){ $m['svg']='image/svg+xml'; return $m; });
 
-add_action('wp_enqueue_scripts', function () {
-  $uri = get_stylesheet_directory_uri();
-  $dir = get_stylesheet_directory();
-  if ( file_exists($dir.'/css/privacy.css') ) {
-    wp_enqueue_style('debug-privacy', $uri.'/css/privacy.css', [], theme_asset_ver('/css/privacy.css'));
+add_filter('wpcf7_autop_or_not', '__return_false');
+
+/* =========================================================
+ * データ取得
+ * ========================================================= */
+
+/** ACF の画像（配列 / ID / URL）を URL にそろえる */
+function aichi_img_url_from_any($img, $size = 'large'){
+  if (empty($img)) return '';
+  if (is_array($img) && !empty($img['ID'])) return wp_get_attachment_image_url((int)$img['ID'], $size) ?: '';
+  if (is_numeric($img))                      return wp_get_attachment_image_url((int)$img, $size) ?: '';
+  if (is_string($img))                       return $img;
+  return '';
+}
+
+/**
+ * ヒーローに流す企業ロゴ：投稿の ACF「logo」のうち logo_order が 1 以上のものを昇順で
+ * （旧トップのロゴスライダーと同じ条件）
+ */
+function aichi_hero_logo_urls(){
+  $items = [];
+  $seen  = [];
+  $q = new WP_Query([
+    'post_type'           => 'post',
+    'posts_per_page'      => -1,
+    'fields'              => 'ids',
+    'no_found_rows'       => true,
+    'ignore_sticky_posts' => true,
+  ]);
+  foreach ($q->posts as $pid) {
+    $order = (int) get_field('logo_order', $pid); // 空/0 は出さない
+    if ($order <= 0) continue;
+    $img = get_field('logo', $pid);
+    $url = aichi_img_url_from_any($img, 'medium');
+    if (!$url) continue;
+    $key = (is_array($img) && !empty($img['ID'])) ? 'id:'.(int)$img['ID'] : (is_numeric($img) ? 'id:'.(int)$img : 'url:'.$url);
+    if (isset($seen[$key])) continue; // 同じ画像は1回だけ
+    $seen[$key] = true;
+    $items[] = ['url' => aichi_hero_logo_fix($url), 'order' => $order];
   }
-}, 999);
+  wp_reset_postdata();
+  usort($items, fn($a, $b) => $a['order'] <=> $b['order']);
+  return array_column($items, 'url');
+}
+
+/**
+ * 峰商店のロゴだけ元画像が黄色い正方形（名称未設定のデザイン-2）で、横長のロゴと並ぶと浮くため、
+ * ロゴ部分を横長に切り出したテーマ同梱の画像に差し替える。
+ * 管理画面で横長のロゴ画像に差し替えたら、この関数は不要。
+ */
+function aichi_hero_logo_fix($url){
+  $file = rawurldecode(basename(parse_url($url, PHP_URL_PATH)));
+  if (preg_match('/^名称未設定のデザイン-2(-\d+x\d+)?\.png$/u', $file)) {
+    return get_template_directory_uri() . '/img/mine-shoten-wide.png';
+  }
+  return $url;
+}
+
+/** 投稿 → カード表示用データ（最初＝logo_card、ホバー＝profile_image） */
+function aichi_person_card($post_id){
+  // profile_image → アイキャッチ → ダミー
+  $profile_url = aichi_img_url_from_any(get_field('profile_image', $post_id), 'large');
+  if (!$profile_url && has_post_thumbnail($post_id)) $profile_url = get_the_post_thumbnail_url($post_id, 'large');
+  if (!$profile_url) $profile_url = get_template_directory_uri() . '/img/top.png';
+
+  $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
+
+  return [
+    'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
+    'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
+    'en'        => (string) get_field('top_name_en', $post_id) ?: '',
+    'jp'        => (string) get_field('name', $post_id) ?: get_the_title($post_id),
+    'job'       => (string) get_field('top_company', $post_id) ?: '',
+    'link'      => get_permalink($post_id),
+  ];
+}
+
+/** ブロックのギャラリー画像 URL（記事テンプレート用） */
 function get_gallery_image_urls_from_post($post_id, $size='medium'){
   $post = get_post($post_id);
   if (!$post) return [];
-  $blocks = parse_blocks($post->post_content);
   $ids = [];
-  foreach ($blocks as $b) {
+  foreach (parse_blocks($post->post_content) as $b) {
     if ($b['blockName'] === 'core/gallery' && !empty($b['attrs']['ids'])) {
       $ids = $b['attrs']['ids']; // ブロック上の並び順がそのまま入る
       break;
@@ -171,5 +188,3 @@ function get_gallery_image_urls_from_post($post_id, $size='medium'){
   }
   return array_values(array_unique($urls));
 }
-
-add_filter('wpcf7_autop_or_not', '__return_false');

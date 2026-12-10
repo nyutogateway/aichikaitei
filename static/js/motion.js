@@ -6,6 +6,8 @@
   var doc = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isTop = !!document.querySelector('.hero');
+  // 画像・動画はこのファイル（…/js/motion.js）の隣の img/ から読む。静的版でも WordPress テーマでも同じ書き方で動く
+  var assetBase = ((document.currentScript && document.currentScript.src) || '').replace(/js\/motion\.js(\?.*)?$/, '');
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -299,8 +301,8 @@
     v.muted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.preload = 'none';
-    v.poster = 'img/aboutsea.jpg';
-    v.src = 'img/aboutsea.mp4';
+    v.poster = assetBase + 'img/aboutsea.jpg';
+    v.src = assetBase + 'img/aboutsea.mp4';
     wrap.insertBefore(v, wrap.firstChild);
     v.addEventListener('playing', function () { v.classList.add('is-playing'); });
     new IntersectionObserver(function (es) {

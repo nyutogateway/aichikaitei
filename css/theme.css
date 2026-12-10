@@ -1,0 +1,571 @@
+@charset "UTF-8";
+/* =========================================================
+   theme.css — サイト全体のトーン
+   旧テーマCSS（top.css / person.css / main.css）の上に重ねる上書き。
+   カード .card 系のデザインには触れない（動きは motion.css）。
+
+   目次
+   1. トークン・基本
+   2. ヘッダー
+   3. SPECIAL VOICE（カード面）
+   4. AICHI STORIES（トップ）
+   5. ABOUT HEART FM
+   6. フッター
+   7. 記事ページ
+   8. お問い合わせ・プライバシー
+   ========================================================= */
+
+/* ---------- 1. トークン・基本 ---------- */
+:root {
+  --night: #101012;   /* スタジオブラック：基本の背景 */
+  --red: #e6002d;     /* シグナルレッド */
+  --paper: #f3f2ef;   /* 黒地の本文 */
+  --white: #e9e9e6;   /* 明るい面（真っ白はチカチカするので一段落とす） */
+  --mist: #dcdcd8;    /* 明るい面の中で一段区切る面（入力欄など） */
+  --ink: #101012;     /* 白地の本文 */
+  --ink-2: #5c5c63;   /* 白地の補足テキスト */
+  --rule: rgba(16, 16, 18, .12);
+  --voice-bg: #646363;   /* カード面・記事本文の地＝本番と同じグレー */
+  --voice-type: #353535; /* 動きを減らす設定のときの静止した縦書き */
+  --wrap: min(1120px, 90vw);
+  --sec-y: clamp(72px, 9vw, 140px);   /* セクションの上下余白（サイト共通） */
+  --block-y: clamp(56px, 6vw, 104px); /* セクション内の大きな塊どうしの間 */
+  /* グレー面の質感：細かい粒子（フィルムの粒）＋ごく薄い光＋上下のグラデーション */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grey-surface:
+    var(--grain),
+    radial-gradient(ellipse 70% 40% at 15% 0%, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #6a6969 0%, var(--voice-bg) 35%, #5b5a5a 100%);
+}
+
+body {
+  background: var(--night);
+  color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--red); color: #fff; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ---------- 2. ヘッダー ----------
+   1本の黒い帯：左にロゴ、細い縦線をはさんで Heart FM、右端に MENU */
+.header-wrap { background: #000; padding: 0 clamp(16px, 2.5vw, 32px); box-sizing: border-box; }
+.header-wrap__left { flex: none; min-width: 0; background: none; }
+.header-wrap__left__logo { align-items: flex-start; text-align: left; }
+.header-wrap__right { background: none; border: 0; }
+.header-wrap__right__heart {
+  margin-left: clamp(16px, 2vw, 28px);
+  padding-left: clamp(16px, 2vw, 28px);
+  border-left: 1px solid rgba(255, 255, 255, .2);
+  height: 40%;
+}
+.header-wrap__right__heart img { height: 100%; max-height: 38px; padding: 0; background: none; border-radius: 0; }
+.gnav-btn { background: transparent; }
+
+/* ---------- 3. SPECIAL VOICE（カード面） ---------- */
+.voice {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--grey-surface);
+  color: #fff;
+  padding: var(--sec-y) 0;
+}
+.voice .card { color: var(--paper); } /* カードは黒地のまま（文字色を元の白に固定） */
+.voice-wrap { margin-top: 0; margin-bottom: 0; }
+.voice-wrap > .voice-wrap__groupright,
+.voice-wrap > .voice-wrap__groupleft { margin-top: var(--block-y); }
+.voice-wrap > .voice-wrap__title + .voice-wrap__groupright { margin-top: 0; }
+/* 静止した縦書き（動く版 .m-vtype がある時は隠す。動きを減らす設定では元のまま） */
+.voice-wrap__title h1 { color: var(--voice-type); -webkit-text-stroke: 0; opacity: 1; }
+.voice.has-vtype .voice-wrap__title h1 { visibility: hidden; }
+
+/* 流れる縦書き（motion.js が .m-vtype を差し込む）。左右対称：同じ大きさ・薄さで、左は上へ・右は下へ */
+.m-vtype {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.m-vtype__col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(120px, 15vw, 220px);
+  line-height: 1;
+  color: rgba(0, 0, 0, .1);
+}
+.m-vtype__col--r { left: auto; right: 0; }
+.m-vtype__track { will-change: transform; }
+.m-vtype__track span { display: block; writing-mode: vertical-rl; padding-bottom: .25em; }
+@media (max-width: 760px) {
+  .m-vtype__col { font-size: 46vw; }
+  .m-vtype__col--r { display: none; }
+}
+
+/* 見出し：白一色の SPECIAL VOICE。番号は左の旗が受け持つ（--gh＝見出しの文字サイズ） */
+.voice-wrap__groupright, .voice-wrap__groupleft { --gh: 120px; }
+@media screen and (max-width: 1200px) { .voice-wrap__groupright, .voice-wrap__groupleft { --gh: 105px; } }
+@media screen and (max-width: 1024px) { .voice-wrap__groupright, .voice-wrap__groupleft { --gh: 96px; } }
+@media screen and (max-width: 760px)  { .voice-wrap__groupright, .voice-wrap__groupleft { --gh: clamp(2.625rem, 1.6125rem + 4.5vw, 3.75rem); } }
+.voice-wrap__groupright__right__head,
+.voice-wrap__groupleft__right__head { font-size: var(--gh); line-height: 1; margin-bottom: calc(var(--gh) * .3); }
+.voice-wrap__groupright__right__head h2,
+.voice-wrap__groupleft__right__head h2 { margin: 0; line-height: 1; }
+
+/* 旗：赤いペナント（clip-path の燕尾で裾を切る）。
+   旗の上端を SPECIAL VOICE の大文字の上端（行の上から 0.09em）にそろえ、
+   「GROUP」は旗の上に浮かせて旗の位置を押し下げない */
+.voice-wrap__groupright__left__item,
+.voice-wrap__groupleft__left__item {
+  position: relative;
+  top: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding-top: calc(var(--gh) * .09);
+}
+.voice-wrap__groupright__left__item__group,
+.voice-wrap__groupleft__left__item__group {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--gh) * .09 + 8px);
+  translate: -50% 0;
+  padding: 0 0 0 .32em; /* letter-spacing の右余白ぶんを左にも足して中央をそろえる */
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: .32em;
+  color: rgba(255, 255, 255, .85);
+  white-space: nowrap;
+}
+.voice-wrap__groupright__left__item__group p,
+.voice-wrap__groupleft__left__item__group p { margin: 0; }
+.voice-wrap__groupright__left__item__num,
+.voice-wrap__groupleft__left__item__num {
+  display: flex;
+  justify-content: center;
+  width: calc(var(--gh) * .62);
+  padding: calc(var(--gh) * .08) 0 calc(var(--gh) * .21);
+  background: var(--red);
+  color: #fff;
+  font-size: calc(var(--gh) * .72);
+  line-height: .9;
+  -webkit-text-stroke: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.voice-wrap__groupright__left__item__num b,
+.voice-wrap__groupleft__left__item__num b { font-weight: inherit; transform: translateY(.04em); }
+.voice-wrap__groupright__left__item__num::before, .voice-wrap__groupright__left__item__num::after,
+.voice-wrap__groupleft__left__item__num::before, .voice-wrap__groupleft__left__item__num::after { display: none; }
+/* 出現後の clip-path: inset(0) が、旗の上に浮かせた「GROUP」を切ってしまうので外す */
+.js-m .voice-wrap__groupright__left[data-reveal].is-in,
+.js-m .voice-wrap__groupleft__left[data-reveal].is-in { clip-path: none; }
+
+/* SP：旗は見出しの横だけに置き、カードは左右同じ余白で全幅に（中央寄せ） */
+@media screen and (max-width: 760px) {
+  .voice-wrap__groupright, .voice-wrap__groupleft {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+  .voice-wrap__groupright__right, .voice-wrap__groupleft__right { display: contents; }
+  .voice-wrap__groupright__left, .voice-wrap__groupleft__left { grid-column: 1; grid-row: 1; margin: 0; align-self: start; width: auto; }
+  .voice-wrap__groupright__left__item, .voice-wrap__groupleft__left__item { width: auto; align-items: flex-start; }
+  .voice-wrap__groupright__right__head, .voice-wrap__groupleft__right__head { grid-column: 2; grid-row: 1; align-self: end; }
+  .voice-wrap__groupright__right__grid, .voice-wrap__groupleft__right__grid { grid-column: 1 / -1; grid-row: 2; }
+  /* GROUP の小見出しは旗の左端にそろえる（中央だと画面の端で欠ける） */
+  .voice-wrap__groupright__left__item__group,
+  .voice-wrap__groupleft__left__item__group { left: 0; translate: 0 0; font-size: 11px; }
+}
+
+/* ---------- 4. AICHI STORIES（トップ） ----------
+   背景は夕景の海の動画（motion.js が見えている間だけ再生する <video class="m-sea"> を差し込む）。
+   中央にコピー（1行ずつ）、下端に画面幅いっぱいの淡い AICHI STORIES（少し見切れる）。高さは 700px まで */
+.about-wrap__item p { color: var(--paper); }
+.hero + .about > .about-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  min-height: min(100vh, 700px);
+  min-height: min(100svh, 700px);
+  box-sizing: border-box;
+  padding: clamp(56px, 9vh, 96px) 4vw 0;
+  gap: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+/* 動画の1コマ目を静止画として先に敷く（読み込み中・動きを減らす設定のとき用） */
+.hero + .about > .about-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: url("../img/aboutsea.jpg") center 60% / cover no-repeat;
+}
+.m-sea {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.m-sea.is-playing { opacity: 1; }
+.hero + .about > .about-wrap::after { /* 文字を読ませる暗幕 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 42%, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 75%),
+    linear-gradient(180deg, rgba(0, 0, 0, .7) 0%, rgba(0, 0, 0, .45) 45%, rgba(0, 0, 0, .6) 100%);
+}
+.hero + .about .about-wrap__item {
+  grid-row: 1;
+  align-self: center;
+  width: auto;
+  padding: 0;
+  text-align: center;
+}
+.hero + .about .about-wrap__item p {
+  padding: 0;
+  font-size: clamp(15px, 1.6vw, 24px);
+  letter-spacing: .2em;
+  line-height: 2.3;
+  text-align: center;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .6);
+}
+.hero + .about .m-line { display: block; white-space: nowrap; }
+.hero + .about .cred { color: #ff4f5e; } /* 暗い動画の上でも沈まないよう、この赤だけ明るめに */
+.hero + .about .about-wrap__title {
+  grid-row: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: .22em;
+  padding: 0;
+  background: none;
+  letter-spacing: 0;
+  font-size: clamp(72px, 17.5vw, 240px); /* 高さ 700px に収まる大きさまで */
+  margin-bottom: -.13em;                 /* 下端で少し見切れさせる */
+  mix-blend-mode: overlay;               /* 半透明の白を海の映像に溶け込ませる */
+}
+.hero + .about .about-wrap__title p {
+  font-family: "Bebas Neue", sans-serif;
+  font-weight: 400;
+  font-size: 1em;
+  line-height: .82;
+  letter-spacing: .01em;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .85);
+}
+@media screen and (max-width: 760px) {
+  .hero + .about .m-line { white-space: normal; }
+  .hero + .about .about-wrap__item p { font-size: 15px; letter-spacing: .12em; }
+  .hero + .about .about-wrap__title { font-size: 19vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-sea { display: none; }
+}
+
+/* ---------- 5. ABOUT HEART FM（ここだけ真っ白） ---------- */
+.heart {
+  background: #fff;
+  color: var(--ink);
+  padding: var(--sec-y) 0;
+}
+.heart-wrap { max-width: var(--wrap); }
+.heart-wrap__title { color: var(--ink); padding-top: 0; }
+.heart-wrap__subtitle { color: var(--red); font-size: 16px; letter-spacing: .3em; }
+.heart-wrap__body { padding-bottom: 0; }
+.heart-wrap__left__txt p { color: var(--ink); font-size: 15px; line-height: 2.1; }
+.heart-wrap__left__banar__head h5 { color: var(--ink-2); font-weight: 700; }
+.heart-wrap__left__banar__img img,
+.heart-wrap__right__img img { border-radius: 6px; }
+
+/* ---------- 6. フッター ----------
+   本番と同じ組み方：中央にコピー＋ロゴ（AICHI は赤）、Heart FM のロゴ、著作権 */
+.site-foot { background: #000; color: #fff; overflow: hidden; }
+.site-foot__inner {
+  width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(48px, 5vw, 72px) 0 clamp(32px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 2.4vw, 32px);
+  text-align: center;
+}
+.site-foot__logo { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; text-decoration: none; }
+.site-foot__tag { font-size: clamp(12px, 1vw, 14px); letter-spacing: .12em; line-height: 1.4; }
+.site-foot__name { font-size: clamp(38px, 4vw, 56px); line-height: .95; letter-spacing: .01em; }
+.site-foot__name span { color: var(--red); }
+.site-foot__heart { display: block; line-height: 0; transition: opacity .3s ease; }
+.site-foot__heart img { display: block; height: clamp(32px, 2.8vw, 40px); width: auto; }
+.site-foot__heart:hover { opacity: .75; }
+.site-foot__copy { margin: 0; font-size: clamp(11px, .95vw, 13px); letter-spacing: .08em; color: rgba(255, 255, 255, .85); }
+
+/* ---------- 7. 記事ページ ---------- */
+
+/* 7-1. 記事トップ：写真に直接白抜きのキャッチコピー＋赤い縦罫（バナーと同じ言葉） */
+.top-wrap { background-color: var(--night); }
+.top-wrap__right { background-color: #000; }
+.top-wrap__left { isolation: isolate; }
+.top-wrap__left::after { /* 下からの暗幕で文字を読ませる */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .35) 65%, rgba(0, 0, 0, .78) 100%);
+}
+.top-wrap__left__title {
+  z-index: 1;
+  left: clamp(20px, 5vw, 64px);
+  right: clamp(20px, 5vw, 64px);
+  bottom: clamp(24px, 7%, 64px);
+  padding-left: clamp(16px, 1.8vw, 28px);
+}
+.top-wrap__left__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .2em;
+  bottom: .2em;
+  width: clamp(3px, .3vw, 5px);
+  background: var(--red);
+}
+.top-wrap__left__title p {
+  display: block;
+  padding: 0;
+  background: none;
+  color: #fff;
+  font-size: clamp(22px, 2.7vw, 42px);
+  font-weight: 900;
+  line-height: 1.55;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+}
+.top-wrap__left__title .m-line { display: block; }
+@media screen and (max-width: 950px) {
+  .top-wrap__left__title p { font-size: clamp(20px, 5.6vw, 30px); padding: 0; background: none; }
+}
+
+/* 7-2. 本文の地：カード面と同じ質感のグレー。左右に薄い縦書きの CLOSE UP AICHI（CSS だけ）
+   （.top + .about は記事ページだけに当たる） */
+.top + .about {
+  --art-y: clamp(112px, 13vw, 200px); /* 本文まわりの上下余白 */
+  --art-x: clamp(24px, 6vw, 96px);    /* 本文の左右余白 */
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 1px 0;
+  background: var(--grey-surface);
+  color: #fff;
+}
+.top + .about::before,
+.top + .about::after {
+  content: "CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0 CLOSE UP AICHI\00a0\00a0";
+  /* ↑ \00a0 の直後に空白を入れる。続く C が16進数として読まれて文字化けするのを防ぐ */
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(120px, 15vw, 220px);
+  line-height: 1;
+  color: rgba(0, 0, 0, .1);
+  pointer-events: none;
+  animation: art-vtype 240s linear infinite;
+}
+.top + .about::before { right: auto; left: 0; }             /* 左は上へ */
+.top + .about::after { animation-direction: reverse; }    /* 右は下へ */
+@keyframes art-vtype { from { translate: 0 0; } to { translate: 0 -50%; } }
+@media screen and (max-width: 760px) { .top + .about::before, .top + .about::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .top + .about::before, .top + .about::after { animation: none; } }
+
+/* 7-3. 見出し（赤い縦罫）と本文 */
+.top + .about h2 {
+  position: relative;
+  padding-left: .8em;
+  font-size: clamp(20px, 2.4vw, 32px);
+  line-height: 1.45;
+  letter-spacing: .04em;
+  text-wrap: balance;
+}
+.top + .about h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .2em;
+  bottom: .2em;
+  width: 4px;
+  background: var(--red);
+}
+.about-wrap__body__txtonly__txt,
+.about-wrap__body__block__right__txt { color: rgba(255, 255, 255, .92); line-height: 2.1; }
+.about-wrap__body__txtonly__txt { max-width: 46em; }
+
+/* 7-4. 余白：上下は広めに、左右は本文・写真が画面端に貼りつかないように */
+.top + .about .about-wrap > :last-child { margin-bottom: 0; }
+.top + .about .about-wrap > :first-child { margin-top: 0; }
+.top + .about .about-wrap { margin: var(--art-y) 0; }
+.top + .about .about-wrap.has-lead { margin-top: 0; }
+.top + .about .about-wrap__img { margin: var(--art-y) 0; }
+.top + .about .about-wrap__body__title,
+.top + .about .about-wrap__body__title2 { margin-bottom: clamp(40px, 4.5vw, 64px); }
+.top + .about .about-wrap__body__block2 { margin-top: clamp(48px, 5vw, 80px); }
+.top + .about .about-wrap__body,
+.top + .about .about-wrap__body1:not(.m-lead) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(1200px + var(--art-x) * 2);
+  margin-inline: auto;
+  padding-inline: var(--art-x);
+}
+
+/* 7-5. 本文横の写真
+   781px 以上：写真の列は本文幅の半分弱で正方形。旧CSSの「画面端まで飛び出す」指定
+   （right/left: calc((100vw - 1100px) / -2)）は position: static で打ち消す。
+   780px 以下：縦積みで中央寄せ */
+@media screen and (min-width: 781px) {
+  .about-wrap__body__block, .about-wrap__body__block2 { align-items: flex-start; }
+  .about-wrap__body__block__left, .about-wrap__body__block2__left { flex: 0 0 auto; }
+  .about-wrap__body__block__left img, .about-wrap__body__block2__left img { max-width: none; }
+  .about-wrap__body__block > .about-wrap__body__right,
+  .about-wrap__body__block2 > .about-wrap__body__right { flex: 1 1 0; min-width: 0; }
+  .top + .about .about-wrap__body__block,
+  .top + .about .about-wrap__body__block2 { width: 100%; gap: clamp(32px, 4vw, 64px); float: none; }
+  .top + .about .about-wrap__body__block__left,
+  .top + .about .about-wrap__body__block2__left { flex: 0 0 min(48%, 640px); }
+  .top + .about .about-wrap__body__block__left img,
+  .top + .about .about-wrap__body__block2__left img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+}
+@media screen and (max-width: 780px) {
+  .about-wrap__body__block__left img,
+  .about-wrap__body__block2__left img {
+    width: 90%;
+    margin: 0 auto 20px !important; /* 旧CSSが !important で左右どちらかに寄せているため */
+  }
+}
+
+/* 7-6. 冒頭の本文：TOP の AICHI STORIES と同じ組み方
+   motion.js が次の写真を背景（--lead-bg）に移す。画面幅いっぱい・暗幕・白文字。写真はゆっくり寄る */
+.about-wrap__img.is-merged { display: none; }
+.about-wrap__body1.m-lead {
+  --lead-w: 736px; /* 見出しと本文の左端をそろえる共通の幅 */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  min-height: min(100vh, 700px);
+  min-height: min(100svh, 700px);
+  margin: 0 0 var(--art-y) calc(50% - 50vw);
+  padding: clamp(80px, 12vh, 140px) 6vw;
+  justify-content: center;
+  color: #fff;
+  background: #000;
+}
+.m-lead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--lead-bg) center / cover no-repeat;
+  animation: lead-drift 30s ease-in-out infinite alternate;
+}
+@keyframes lead-drift { from { scale: 1.02; } to { scale: 1.1; } }
+.m-lead::after { /* 文字を読ませる暗幕（TOP と同じ） */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 75%),
+    linear-gradient(180deg, rgba(0, 0, 0, .7) 0%, rgba(0, 0, 0, .5) 45%, rgba(0, 0, 0, .65) 100%);
+}
+.top + .about .m-lead h2 { color: #fff; }
+.m-lead .about-wrap__body__title { max-width: var(--lead-w); align-self: center; width: 100%; }
+.m-lead .about-wrap__body__txtonly { width: 100%; align-items: center; }
+.m-lead .about-wrap__body__txtonly__txt {
+  max-width: var(--lead-w);
+  width: 100%;
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+}
+@media (prefers-reduced-motion: reduce) { .m-lead::before { animation: none; } }
+
+/* ---------- 8. お問い合わせ・プライバシー（明るい面） ---------- */
+.contact, .privacy {
+  background: var(--white);
+  color: var(--ink);
+  padding: calc(var(--header-h) + var(--sec-y) * .6) 0 var(--sec-y);
+}
+.contact-wrap, .privacy-wrap { margin-top: 0; }
+.contact hr, .privacy hr { border: 0; border-top: 1px solid var(--rule); }
+.privacy-wrap__body h3 {
+  display: block;
+  background: none;
+  color: var(--ink);
+  padding: 0 0 0 14px;
+  border-left: 4px solid var(--red);
+  font-size: 20px;
+  letter-spacing: .1em;
+}
+.privacy-wrap__body a { color: var(--ink); text-decoration-color: var(--red); }
+.contact-wrap__form { color: var(--ink); }
+.contact-wrap__form input[type="text"],
+.contact-wrap__form input[type="email"],
+.contact-wrap__form input[type="tel"],
+.contact-wrap__form textarea {
+  background: var(--mist);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  transition: border-color .3s ease, background-color .3s ease;
+}
+.contact-wrap__form input::placeholder,
+.contact-wrap__form textarea::placeholder { color: rgba(16, 16, 18, .4); }
+.contact-wrap__form input:focus,
+.contact-wrap__form textarea:focus { border-color: var(--red); background: var(--white); }
+.contact-wrap__form .required { background: var(--red); color: #fff; }
+.contact-wrap__form a { color: var(--ink); text-decoration-color: var(--red); }
+.contact-wrap__form__submit {
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .3s ease, scale .2s ease;
+}
+.contact-wrap__form__submit:hover { background: var(--ink); }
+.contact-wrap__form__submit:active { scale: .97; }
