@@ -169,8 +169,7 @@ def clean(src, slug):
     # GA4: mu-plugin の init.js をインライン化
     head = re.sub(
         r'<script id="nb-ga4-init-js"[^>]*></script>\s*(<script id="nb-ga4-gtag-js"[^>]*></script>)',
-        lambda m: '<script async src="https://www.googletagmanager.com/gtag/js?id=G-H0D8MXJ85W"></script>\n'
-                  "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-H0D8MXJ85W');</script>\n",
+        lambda m: "<script>/* 本番ドメインのときだけ計測（プレビューのアクセスを数えない） */if(/(^|\\.)closeup-aichi\\.com$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-H0D8MXJ85W';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-H0D8MXJ85W');}</script>\n",
         head, flags=re.S)
     if slug == "privacy":
         head = head.replace("</title>", "</title>", 1)

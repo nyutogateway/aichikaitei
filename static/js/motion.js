@@ -330,6 +330,7 @@
       cols.forEach(function (c) {
         c.track.innerHTML = '<span>' + text + '</span>';
         c.unit = c.track.firstChild.getBoundingClientRect().height;
+        if (!c.unit) return; // 非表示の列（SP の右側）は高さ 0。割り算できないので何もしない
         var n = Math.max(2, Math.ceil(sec.offsetHeight / c.unit) + 2);
         c.track.innerHTML = new Array(n + 1).join('<span>' + text + '</span>');
       });
@@ -343,6 +344,7 @@
     (function loop() {
       if (on) {
         cols.forEach(function (c) {
+          if (!c.unit) return;
           c.y += c.dir * (0.5 + Math.abs(speed) * 0.05);
           if (c.y <= -c.unit) c.y += c.unit;
           if (c.y >= 0) c.y -= c.unit;
