@@ -116,7 +116,6 @@ $txt4  = get_field('article_txt4');
       <div class="top-wrap__right__flag">
         <p class="top-wrap__right__flag__top">CLOSE UP</p>
         <p class="top-wrap__right__flag__middle">AICHI</p>
-        <p class="top-wrap__right__flag__under">30</p>
       </div>
     </div>
   </div>
