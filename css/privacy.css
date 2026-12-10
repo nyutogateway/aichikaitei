@@ -10,15 +10,15 @@
     padding:50px 0;
 }
 .privacy-wrap__body {
-    max-width: 600px;
+    max-width: 610px;
     font-size: 18px;
     line-height: 2;
-    margin: 0 auto;
+    margin: 40px auto 0 auto;
 }
 .privacy-wrap__con{
     margin: 50px 0;
 }
-.privacy__head {
+.privacy-wrap__body  h3 {
     display:inline-block;
     font-weight: 600;
     font-size: 24px;
@@ -28,7 +28,7 @@
     margin-bottom:15px;
     letter-spacing: 3px;
 }
-.privacy-wrap__link a {
+.privacy-wrap__body a {
     color: #ffffff;
     text-decoration: underline;
 
@@ -60,18 +60,9 @@
         line-height: 1.8;
         margin: 0 auto;
     }
-    .privacy__head {
+    .privacy-wrap__body  h3 {
         font-size: 16px;
         padding:0 3%;
         letter-spacing: 2px;
-    }
-    .footer-wrap__copy {
-        font-size: 12px;
-        margin-top:30px;
-    }
-    .header-wrap__nav {
-        position: fixed;
-        left: 0;
-        top: 57px;
     }
 }

@@ -1,0 +1,190 @@
+@charset "UTF-8";
+/* 旧テーマCSSから未使用ルールを除去して整理（css/contact.css） */
+.contact-wrap {
+  width: 100%;
+  margin: 80px auto;
+}
+.contact-wrap__title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  padding: 50px 0px;
+}
+.contact-wrap__form {
+  max-width: 600px;
+  margin: 80px auto;
+  box-sizing: border-box;
+  color: rgb(255, 255, 255);
+  align-items: center;
+}
+.contact-wrap__form__group {
+  display: grid;
+  grid-template-columns: 210px minmax(0px, 1fr);
+  align-items: flex-start;
+  gap: 30px 10px;
+  margin-bottom: 25px;
+}
+.required {
+  margin-right: 0px;
+  font-size: 12px;
+  color: rgb(255, 255, 255);
+  background: rgb(230, 0, 45);
+  padding: 2px 6px;
+  margin-left: 10px;
+}
+.contact-wrap__form input[type="text"],
+.contact-wrap__form input[type="email"],
+.contact-wrap__form textarea {
+  width: 100%;
+  max-width: 400px;
+  background: rgb(255, 255, 255);
+  color: rgb(17, 17, 17);
+  border-width: medium;
+  border-style: none;
+  border-color: currentcolor;
+  border-image: none;
+  border-radius: 8px;
+  padding: 18px 14px;
+  line-height: 1.6;
+  box-shadow: rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.15) 0px 2px 10px;
+  outline: none;
+  box-sizing: border-box;
+}
+.contact-wrap__form input::placeholder,
+.contact-wrap__form textarea::placeholder {
+  color: rgb(170, 170, 170);
+}
+.contact-wrap__form textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+.contact-wrap__form .is-inline {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgb(221, 221, 221);
+  font-size: 13px;
+}
+.contact-wrap__form__submit {
+  font-size: 24px;
+  display: block;
+  margin: 60px auto 40px;
+  min-width: 300px;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: rgb(17, 17, 17);
+  color: rgb(255, 255, 255);
+  font-weight: 700;
+  border: 2px solid rgb(255, 255, 255);
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 20px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.2s, opacity 0.2s;
+}
+.contact-wrap__form__submit:hover {
+  transform: translateY(-1px);
+  box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 26px;
+}
+.contact-wrap__form__submit:active {
+  transform: translateY(0px);
+  opacity: 0.9;
+}
+.contact-wrap__form__group label {
+  display: flex;
+  justify-content: space-between;
+}
+.check-group {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+input[type="checkbox" i] {
+  background-color: initial;
+  cursor: default;
+  appearance: auto;
+  box-sizing: border-box;
+  margin: 3px 3px 3px 4px;
+  padding: initial;
+  border: initial;
+  scale: 1.6;
+}
+.wpcf7-list-item-label {
+  margin-left: 20px;
+}
+@media screen and (max-width: 600px) {
+  .contact-wrap__form {
+    max-width: 85%;
+    margin: 60px auto;
+  }
+  .contact-wrap__form input[type="email"],
+  .contact-wrap__form textarea {
+    max-width: none;
+  }
+  .contact-wrap__form input[type="text"],
+  .contact-wrap__form input[type="email"],
+  .contact-wrap__form textarea {
+    max-width: none;
+  }
+  .contact-wrap__form__group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .check-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .contact-wrap__form__group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .check-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .check-group label {
+    min-width: auto;
+    margin-bottom: 6px;
+  }
+  .contact-wrap__form__submit {
+    width: min(100%, 360px);
+  }
+  .check-group label {
+    width: 100%;
+  }
+  .check-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 0px;
+    width: 100%;
+  }
+  .check-group .wpcf7-form-control-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wpcf7-list-item-label {
+    margin-left: 0px;
+  }
+  .contact-wrap__form__submit {
+    font-size: 18px;
+    display: block;
+    margin: 60px auto 40px;
+    min-width: 85%;
+    padding: 20px;
+    border-radius: 999px;
+    background: rgb(17, 17, 17);
+    color: rgb(255, 255, 255);
+    font-weight: 700;
+    border: 2px solid rgb(255, 255, 255);
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 20px;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.2s, opacity 0.2s;
+  }
+}
