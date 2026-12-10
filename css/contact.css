@@ -22,16 +22,17 @@
     align-items: flex-start;
     gap: 30px 10px;
     margin-bottom: 25px;
+    
   }
   
   /* ラベルと必須バッジ */
-  .contact-wrap__form__group > label {
+  .contact-wrap__form__group p > label {
     display: flex;
     justify-content: space-between; /* 左テキスト／右必須 */
     align-items: center;
   }
-  .contact-wrap__form__group .required {
-    display: flex;
+  .required {
+    margin-right:0;
     font-size: 12px;
     color: #fff;
     background: #e6002d;   /* テーマ赤 */
@@ -42,6 +43,7 @@
   /* 入力系（共通） */
   .contact-wrap__form input[type="text"],
   .contact-wrap__form input[type="email"],
+  contact-wrap__form input[type="tel"],
   .contact-wrap__form textarea {
     width: 100%;
     max-width: 400px;             /* スクショの横幅感に寄せる */
@@ -104,21 +106,25 @@
   }
 /* 個人情報保護方針の行だけ整える */
 /* 通常のフォームは grid */
-.contact-wrap__form__group {
+.contact-wrap__form__group　p {
     display: grid;
     grid-template-columns: 210px minmax(0, 1fr);
-    gap: 30px 10px;
+    gap: 30px 40px;
     margin-bottom: 25px;
 }
-
+.contact-wrap__form__group label {
+  display: flex;
+  justify-content: space-between;
+}
 /* チェックボックス専用 */
 .check-group {
     display: flex; /* grid じゃなくて flex */
     align-items: center;
+    width:100%;
     gap: 8px;
 }
 
-  .contact-wrap__form__group label {
+  .contact-wrap__form__group p label {
     min-width: 205px; /* 左のラベル幅を固定 */
   } 
   input[type="checkbox" i] {
@@ -129,6 +135,10 @@
     margin: 3px 3px 3px 4px;
     padding: initial;
     border: initial;
+    scale: 1.6;
+}
+.wpcf7-list-item-label {
+  margin-left:20px;
 }
 @media screen and (max-width: 600px) {
     .contact-wrap__form {
@@ -170,4 +180,45 @@
     .contact-wrap__form__submit {
       width: min(100%, 360px);
     }
+    .check-group label {
+    width: 100%;
   }
+  /* 同意チェックの横並びレイアウト */
+.check-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.check-group label {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 0; /* 不要な下余白を消す */
+  width:100%;
+}
+
+.check-group .wpcf7-form-control-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wpcf7-list-item-label {
+  margin-left:0;
+}
+.contact-wrap__form__submit {
+    font-size:18px;
+    display: block;     /* inline-block ではなく block に */
+  margin: 60px auto 40px auto;  /* 左右自動で中央寄せ */
+  min-width: 85%;
+  padding: 20px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  cursor: pointer;
+  transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+  }
+}

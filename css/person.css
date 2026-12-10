@@ -8,20 +8,33 @@
 .top-wrap__left {
     width:50%;
     height:700px;
-    background-image: url(../img/person.png);
     background-size: cover;
     background-position: center;
     position:relative;
 }
+.about-wrap__body__block__left img {
+    display: block;
+    height:clamp(36.25rem, -7.3864rem + 54.5455vw, 43.75rem);
+    object-fit: cover;
+    width:clamp(36.25rem, -7.3864rem + 54.5455vw, 43.75rem);
+}
+.about-wrap__body__block2__left img {
+    width: clamp(36.25rem, -7.3864rem + 54.5455vw, 43.75rem);
+    display: block;
+    height:clamp(34.375rem, -27.4432rem + 77.2727vw, 45rem);
+    object-fit: cover;
+}
 .top-wrap__left__title {
     position:absolute;
     left:5%;
-    bottom:16%;
+    bottom:10%;
 }
 .top-wrap__left__title p{
     padding: 0 10px;
     background-color: black;
-    font-size:46px;
+    font-size:42px;
+    line-height: 1.8;
+    display: inline;
 }
 .top-wrap__left__title2 {
     position:absolute;
@@ -39,20 +52,26 @@
     background-color: black;
 }
 .top-wrap__right__txt {
-    position: absolute;
+    height: 100%;
+    display:flex;
+    flex-direction: column;
     color:#fff;
     font-size:16px;
     line-height: 1.8;
     letter-spacing: 1px;
     word-break: break-all;
-    top:20%;
-    left:10%;
+    justify-content: center;
+    margin-left:7%;
 }
 .top-wrap__right__txt__enname {
     font-family: "Bebas Neue", sans-serif;
-    font-size:54px;
+    font-size:clamp(3.375rem, -3.5rem + 9.1667vw, 4.75rem);
     color:#DB1517;
+    line-height: 1.2;
 }
+.top-wrap__right__txt__enname  h4{
+    font-weight: lighter;
+} 
 .top-wrap__right__txt__enname p{
     font-weight:lighter;
 }
@@ -63,12 +82,13 @@
     font-size:14px;
 }
 .top-wrap__right__txt__writing {
-    width:420px;
+    width:80%;
     margin-top:20px;
     font-size:16px; 
     line-height: 2;
 }
 .top-wrap__right__flag {
+    top:0;
     font-family: "Bebas Neue", sans-serif;
     background-color: #DB1517;
     width:110px;
@@ -138,6 +158,7 @@ content: "";                 /* ← これがないと何も描画されない *
     margin: 0 auto;
 }
 .about-wrap__body__block2 {
+    margin-top: 30px;
     max-width: 1200px;
     display: flex;
     justify-content: flex-start;  /* 行方向の終端＝右側へ */
@@ -148,6 +169,15 @@ content: "";                 /* ← これがないと何も描画されない *
     max-width:1200px;
     flex-direction: row-reverse;
     gap:40px;
+}
+.about-wrap__body__section__profile__url li {
+    list-style: none;
+    margin-top: 20px;
+}
+.about-wrap__body__section__profile__url a {
+    text-decoration: none;
+    color: #fff;
+    font-size:14px;
 }
 @media screen and (max-width: 1500px) {
 .about-wrap__body__right {
@@ -196,8 +226,7 @@ content: "";                 /* ← これがないと何も描画されない *
 }
 .about-wrap__img {
     width:100%;
-    height:600px;
-    background-image: url(../img/personimg.png);
+    aspect-ratio: 2.35 /1;
     background-size: cover;
     margin:120px 0;
     background-position: center;
@@ -230,6 +259,20 @@ content: "";                 /* ← これがないと何も描画されない *
     word-break: break-all;
     font-weight: 500;
 }
+.acf-video {
+    width: 100%; 
+    height: auto; 
+    display: block; 
+    object-fit: cover;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+.about-wrap__video { 
+    height:auto;
+}
+/* 余白など（任意） */
+.about-wrap__video { margin: 60px 0 80px 0; }
+
 @media screen and (max-width: 1280px) {
     .about-wrap__body__title {
         width: clamp(53.125rem, 38.3224rem + 26.3158vw, 59.375rem);
@@ -265,6 +308,9 @@ content: "";                 /* ← これがないと何も描画されない *
     }
 
     .about-wrap__body1 {
+        max-width: 800px;
+    }
+    .acf-video {
         max-width: 800px;
     }
     .about-wrap__body__txtonly {
@@ -351,6 +397,7 @@ content: "";                 /* ← これがないと何も描画されない *
         width: 100%;
     }
     .top-wrap__right__txt {
+        padding: 40px 0;
         position:static;
         color: #fff;
         font-size: 16px;
@@ -362,14 +409,13 @@ content: "";                 /* ← これがないと何も描画されない *
     }
     .top-wrap__right__txt__writing {
         width: 100%;
-        margin-bottom:40px;
+        margin-bottom:20px;
     }
     .top-wrap__right__flag {
         display: none;
     }
     .about-wrap__img {
         width: 100%;
-        height: 400px;
         background-size: cover;
         margin: 100px 0;
         background-position: center;
@@ -379,6 +425,9 @@ content: "";                 /* ← これがないと何も描画されない *
         --container-width: 700px;
       }
     .about-wrap__body__title  {
+        width:clamp(41.25rem, 34.5833rem + 13.3333vw, 43.75rem);;
+    }
+    .acf-video {
         width:clamp(41.25rem, 34.5833rem + 13.3333vw, 43.75rem);;
     }
     .about-wrap__body__title:before {
@@ -453,7 +502,7 @@ content: "";                 /* ← これがないと何も描画されない *
     .about-wrap__body__block__left img {
         position: static;
         display: block;
-        aspect-ratio: 16 /9;
+        aspect-ratio: 16 /13;
         object-fit: cover;
         margin-right:0;
         width: 80%;
@@ -463,6 +512,9 @@ content: "";                 /* ← これがないと何も描画されない *
 
     }
     .about-wrap__body__title2{
+        width:80%;
+    }
+    .acf-video {
         width:80%;
     }
     .about-wrap__body__title2:before {
@@ -503,27 +555,39 @@ content: "";                 /* ← これがないと何も描画されない *
     .about-wrap__body__block__right__txt {
         width: 90%;
         margin: 0 auto;
+        padding: 40px 0;
     }
     .about-wrap__body__txtonly {
         width:90%;
     }
     .about-wrap__img {
         width: 100%;
-        height: 300px;
         background-size: cover;
         margin: 50px 0;
         background-position: center; 
+    }
+    .about-wrap__body__section__profile__url li {
+        margin-top: 10px;
+        margin-bottom:20px;
     }
 }
 }
 @media screen and (max-width:540px) {
     .top-wrap {
-        padding-top: 50px;
+        padding-top: clamp(3.5625rem, 2.8958rem + 3.3333vw, 3.9375rem);
+    }
+    .top-wrap__right__txt__enname {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 42px;
+        color: #DB1517;
     }
     .top-wrap__left__title p {
         padding: 0 10px;
         background-color: black;
         font-size: 24px;
+    }
+    .top-wrap__right__txt__jpname {
+        font-size: 20px;
     }
     .top-wrap__left__title2 p {
         padding: 0 10px;
@@ -536,7 +600,7 @@ content: "";                 /* ← これがないと何も描画されない *
         margin-bottom: 20px;
     }
     .about-wrap__body__title {
-        font-size:20px;
+        font-size:16px;
     }
     .about-wrap__body__title:before {
         content: "";
@@ -550,8 +614,17 @@ content: "";                 /* ← これがないと何も描画されない *
         clip-path: polygon(0 0, 100% 0%, 100% 100%, 50% 80%, 0 100%);
         z-index: -1;
     }
+    .about-wrap__body__txtonly {
+        font-size:14px;
+    }
+    .about-wrap__body__block__right__txt {
+        font-size:14px;
+    }
+    .about-wrap__body__block__right__txt {
+        font-size:14px;
+    }
     .about-wrap__body__title2 {
-        font-size:20px;
+        font-size:16px;
     }
     .about-wrap__body__title2:before {
         content: "";
@@ -564,5 +637,26 @@ content: "";                 /* ← これがないと何も描画されない *
         background: linear-gradient(90deg, #DB1517, #AD0002);
         clip-path: polygon(0 0, 100% 0%, 100% 100%, 50% 80%, 0 100%);
         z-index: -1;
+    }
+    .about-wrap__img {
+        width: 100%;
+        background-size: cover;
+        margin: 25px 0 50px 0;
+        background-position: center;
+    }
+    .about-wrap {
+        margin: 50px 0 25px 0;
+    }
+    .about-wrap__body1 {
+        margin-bottom: 25px;
+    }
+    .top-wrap__left__title {
+        bottom: 2%;
+    }
+    .top-wrap__right__txt {
+        width:95%;
+    }
+    .about-wrap__body__section__profile__url a {
+        font-size:12px
     }
 }
