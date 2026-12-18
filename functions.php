@@ -104,6 +104,54 @@ add_filter('upload_mimes', function($m){ $m['svg']='image/svg+xml'; return $m; }
 add_filter('wpcf7_autop_or_not', '__return_false');
 
 /* =========================================================
+ * メンテナンス中の画面
+ * 「設定 > 表示設定 > メンテナンス中にする」にチェックを入れると、
+ * ログインしていない人には maintenance.php を出す（503＝一時停止として検索エンジンに伝わる）。
+ * ログイン中の人は普段どおり見られる。管理画面・ログイン画面は影響なし。
+ * ========================================================= */
+function aichi_is_maintenance(){
+  return (bool) get_option('aichi_maintenance');
+}
+
+add_action('admin_init', function () {
+  register_setting('reading', 'aichi_maintenance', [
+    'type'              => 'boolean',
+    'sanitize_callback' => fn($v) => $v ? 1 : 0,
+    'default'           => 0,
+  ]);
+  add_settings_field('aichi_maintenance', 'メンテナンス中にする', function () {
+    printf(
+      '<label><input type="checkbox" name="aichi_maintenance" value="1" %s> ログインしていない人にはメンテナンス中の画面を出す</label>
+       <p class="description">ログイン中の人は普段どおりサイトを見られます。確認はログアウトするか、シークレットウィンドウで。キャッシュ系のプラグインを使っている場合は、切り替えたあとキャッシュを消してください。</p>',
+      checked(aichi_is_maintenance(), true, false)
+    );
+  }, 'reading');
+});
+
+add_action('template_redirect', function () {
+  if ( ! aichi_is_maintenance() || is_user_logged_in() ) return;
+  status_header(503);
+  header('Retry-After: 3600');
+  nocache_headers();
+  include get_template_directory() . '/maintenance.php';
+  exit;
+}, 0);
+
+/** メンテナンス中は管理バーに赤い印を出す（切り忘れ防止）。押すと設定画面へ */
+add_action('admin_bar_menu', function ($bar) {
+  if ( ! aichi_is_maintenance() || ! current_user_can('manage_options') ) return;
+  $bar->add_node([
+    'id'    => 'aichi-maintenance',
+    'title' => '● メンテナンス中',
+    'href'  => admin_url('options-reading.php'),
+    'meta'  => ['title' => 'ログインしていない人にはメンテナンス画面が出ています'],
+  ]);
+}, 100);
+add_action('wp_before_admin_bar_render', function () {
+  if ( aichi_is_maintenance() ) echo '<style>#wpadminbar #wp-admin-bar-aichi-maintenance>.ab-item{background:#e6002d;color:#fff}</style>';
+});
+
+/* =========================================================
  * データ取得
  * ========================================================= */
 
