@@ -88,26 +88,8 @@ foreach ($hero_rows as $i => $words) {
     </div>
 
     <?php
-    // ① トップで選ばれた投稿（任意・ACF Relationship）
-    $picked = get_field('top_picks');
-
-    // ② 未設定なら自動（表示順→日付）
-    if ( empty($picked) ) {
-      $q = new WP_Query([
-        'post_type'           => 'post',
-        'posts_per_page'      => 30,
-        'no_found_rows'       => true,
-        'ignore_sticky_posts' => true,
-        'meta_key'            => 'sort_order',
-        'orderby'             => [
-          'meta_value_num' => 'ASC',
-          'date'           => 'DESC',
-        ],
-      ]);
-      $picked = $q->have_posts() ? $q->posts : [];
-      wp_reset_postdata();
-    }
-    $post_ids = array_map(function($p){ return is_object($p) ? $p->ID : (int)$p; }, $picked);
+    // 公開中の投稿をすべて（「先頭に出す投稿」→ 並び順 → 新しい順）。functions.php の aichi_top_post_ids()
+    $post_ids = aichi_top_post_ids();
 
     // 5件ずつ（[大1, 小4]）。奇数グループは旗が左、偶数は右
     $group_no = 1;

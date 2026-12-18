@@ -15,6 +15,14 @@ function theme_asset_ver($rel_path){
   return file_exists($abs) ? filemtime($abs) : THEME_VER;
 }
 
+/** ACF のフィールド定義（管理画面に同じフィールドがあればそちらを優先） */
+require_once get_template_directory() . '/inc/acf-fields.php';
+
+/** ACF が無効でも画面が真っ白にならないように（値は空として扱う） */
+if ( ! function_exists('get_field') ) {
+  function get_field($selector, $post_id = false) { return null; }
+}
+
 /** テーマ機能 */
 add_action('after_setup_theme', function () {
   add_theme_support('title-tag');
@@ -109,32 +117,34 @@ function aichi_img_url_from_any($img, $size = 'large'){
 }
 
 /**
- * ヒーローに流す企業ロゴ：投稿の ACF「logo」のうち logo_order が 1 以上のものを昇順で
- * （旧トップのロゴスライダーと同じ条件）
+ * ヒーローに流す企業ロゴ：公開中の投稿の ACF「logo」を logo_order の小さい順に
+ * （logo_order が 0 のものは出さない。空のものは番号付きの後ろ・新しい順）
  */
 function aichi_hero_logo_urls(){
   $items = [];
   $seen  = [];
   $q = new WP_Query([
     'post_type'           => 'post',
+    'post_status'         => 'publish',
     'posts_per_page'      => -1,
     'fields'              => 'ids',
     'no_found_rows'       => true,
     'ignore_sticky_posts' => true,
   ]);
   foreach ($q->posts as $pid) {
-    $order = (int) get_field('logo_order', $pid); // 空/0 は出さない
-    if ($order <= 0) continue;
+    $raw = get_field('logo_order', $pid);  // 0 は出さない。空は番号付きの後ろに並べる
+    if ($raw !== null && $raw !== '' && (int)$raw <= 0) continue;
+    $order = ($raw === null || $raw === '') ? PHP_INT_MAX : (int)$raw;
     $img = get_field('logo', $pid);
     $url = aichi_img_url_from_any($img, 'medium');
     if (!$url) continue;
     $key = (is_array($img) && !empty($img['ID'])) ? 'id:'.(int)$img['ID'] : (is_numeric($img) ? 'id:'.(int)$img : 'url:'.$url);
     if (isset($seen[$key])) continue; // 同じ画像は1回だけ
     $seen[$key] = true;
-    $items[] = ['url' => aichi_hero_logo_fix($url), 'order' => $order];
+    $items[] = ['url' => aichi_hero_logo_fix($url), 'order' => $order, 'i' => count($items)];
   }
   wp_reset_postdata();
-  usort($items, fn($a, $b) => $a['order'] <=> $b['order']);
+  usort($items, fn($a, $b) => [$a['order'], $a['i']] <=> [$b['order'], $b['i']]);
   return array_column($items, 'url');
 }
 
@@ -151,6 +161,40 @@ function aichi_hero_logo_fix($url){
   return $url;
 }
 
+/**
+ * トップのカードに並べる投稿 ID：公開中の投稿をすべて
+ * 1. 固定ページ「トップ」の ACF「top_picks」に入れた投稿（その順番）
+ * 2. 残りを sort_order の小さい順 → 新しい順（sort_order が空のものは後ろ）
+ */
+function aichi_top_post_ids(){
+  $q = new WP_Query([
+    'post_type'           => 'post',
+    'post_status'         => 'publish',
+    'posts_per_page'      => -1,
+    'fields'              => 'ids',
+    'orderby'             => 'date',
+    'order'               => 'DESC',
+    'no_found_rows'       => true,
+    'ignore_sticky_posts' => true,
+  ]);
+  $all = $q->posts;
+  wp_reset_postdata();
+
+  $rank = [];
+  foreach ($all as $i => $id) {
+    $o = get_field('sort_order', $id);
+    $rank[$id] = [($o === null || $o === '') ? PHP_INT_MAX : (int)$o, $i]; // 同じ順位なら新しい順
+  }
+  usort($all, fn($a, $b) => $rank[$a] <=> $rank[$b]);
+
+  $front  = (int) get_option('page_on_front') ?: (is_page() ? get_queried_object_id() : 0); // 表示設定でトップに指定した固定ページ
+  $picked = $front ? (array) get_field('top_picks', $front) : [];
+  $picked = array_map(fn($p) => is_object($p) ? (int)$p->ID : (int)$p, $picked);
+  $picked = array_values(array_intersect($picked, $all)); // 非公開・削除済みは除く
+
+  return array_values(array_unique(array_merge($picked, $all)));
+}
+
 /** 投稿 → カード表示用データ（最初＝logo_card、ホバー＝profile_image） */
 function aichi_person_card($post_id){
   // profile_image → アイキャッチ → ダミー
@@ -163,9 +207,10 @@ function aichi_person_card($post_id){
   return [
     'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
     'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
-    'en'        => (string) get_field('top_name_en', $post_id) ?: '',
-    'jp'        => (string) get_field('name', $post_id) ?: get_the_title($post_id),
-    'job'       => (string) get_field('top_company', $post_id) ?: '',
+    // トップ用の欄が空なら記事側の欄で埋める（新しい投稿もそのままカードになる）
+    'en'        => (string) (get_field('top_name_en', $post_id) ?: get_field('name_en', $post_id) ?: ''),
+    'jp'        => (string) (get_field('name', $post_id) ?: get_the_title($post_id)),
+    'job'       => (string) (get_field('top_company', $post_id) ?: get_field('company', $post_id) ?: ''),
     'link'      => get_permalink($post_id),
   ];
 }
