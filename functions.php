@@ -88,9 +88,21 @@ add_action('wp_enqueue_scripts', function () {
   wp_enqueue_script('theme-motion', $uri . '/js/motion.js', [], theme_asset_ver('/js/motion.js'), true);
 }, 20);
 
+/**
+ * 新しい投稿か（写真を切り抜かずに比率のまま出す投稿）。
+ * 既存の30件はこれまでの見た目のまま残すため、ID で分ける。
+ * 698 は既存の記事より後に作った固定ページ「トップ」の ID。これより後に作った投稿＝新しい投稿。
+ */
+const AICHI_LEGACY_MAX_POST_ID = 698;
+function aichi_is_new_style_post($post_id = null){
+  $post_id = $post_id ?: get_the_ID();
+  return (int) $post_id > AICHI_LEGACY_MAX_POST_ID;
+}
+
 /** プライバシーページ用の body クラス */
 add_filter('body_class', function($classes){
   if ( aichi_is_privacy() ) $classes[] = 'is-privacy';
+  if ( is_singular('post') && aichi_is_new_style_post(get_queried_object_id()) ) $classes[] = 'is-photo-natural'; // 写真を比率のまま
   return $classes;
 });
 
@@ -306,6 +318,16 @@ function aichi_person_card($post_id){
     'job'       => (string) (get_field('top_company', $post_id) ?: get_field('company', $post_id) ?: ''),
     'link'      => get_permalink($post_id),
   ];
+}
+
+/** ACF の画像 → 縦横比「幅 / 高さ」（記事の写真を切り抜かずに出すため）。分からなければ空 */
+function aichi_img_ratio_from_any($img){
+  $id = aichi_img_id_from_any($img);
+  if ($id) {
+    $m = wp_get_attachment_metadata($id);
+    if (!empty($m['width']) && !empty($m['height'])) return (int)$m['width'] . ' / ' . (int)$m['height'];
+  }
+  return '';
 }
 
 /** カード画像の srcset と sizes を出す（カードは PC で 300px 前後、スマホで画面の半分弱） */

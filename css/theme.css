@@ -496,6 +496,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   }
 }
 
+/* 7-5b. 新しい投稿（functions.php の aichi_is_new_style_post）の写真は、写真そのものの比率で出す（切り抜かない）
+   本文横の写真：正方形・固定の高さをやめる。
+   区切りの写真：横幅は画面いっぱい、高さは写真の比率（テンプレートが --ar で渡す）
+   既存の投稿はこれまでどおり（横の写真は正方形、区切りは横長 2.35:1） */
+.is-photo-natural .top + .about .about-wrap__body__block__left img,
+.is-photo-natural .top + .about .about-wrap__body__block2__left img {
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.is-photo-natural .top + .about .about-wrap__img[style*="--ar"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ar);
+  background-size: cover;
+}
+
 /* 7-6. 冒頭の本文：TOP の AICHI STORIES と同じ組み方
    motion.js が次の写真を背景（--lead-bg）に移す。画面幅いっぱい・暗幕・白文字。写真はゆっくり寄る */
 .about-wrap__img.is-merged { display: none; }
