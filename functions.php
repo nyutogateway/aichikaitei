@@ -17,6 +17,7 @@ function theme_asset_ver($rel_path){
 
 /** ACF のフィールド定義（管理画面に同じフィールドがあればそちらを優先） */
 require_once get_template_directory() . '/inc/acf-fields.php';
+require_once get_template_directory() . '/inc/admin-reorder.php'; // 投稿 > 並び替え
 
 /** ACF が無効でも画面が真っ白にならないように（値は空として扱う） */
 if ( ! function_exists('get_field') ) {
@@ -263,9 +264,11 @@ function aichi_person_card($post_id){
   if (!$profile_url) $profile_url = get_template_directory_uri() . '/img/top.png';
 
   $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
+  $soon     = get_post_status($post_id) === 'future'; // 予約投稿＝COMING SOON
 
   return [
-    'soon'      => get_post_status($post_id) === 'future', // 予約投稿＝COMING SOON（リンクなし）
+    'soon'      => $soon,
+    'open'      => !$soon || current_user_can('edit_post', $post_id), // 予約投稿はログイン中の編集できる人だけ記事を開ける
     'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
     'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
     // トップ用の欄が空なら記事側の欄で埋める（新しい投稿もそのままカードになる）

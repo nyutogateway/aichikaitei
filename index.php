@@ -133,7 +133,7 @@ foreach ($hero_rows as $i => $words) {
                 <div class="voice-wrap__groupright__right__grid__card__name-jpbig"><?php echo esc_html($big['jp']); ?></div>
                 <div class="voice-wrap__groupright__right__grid__card__jobbig"><?php echo esc_html($big['job']); ?></div>
               </div>
-              <?php if (!$big['soon']): ?>
+              <?php if ($big['open']): ?>
                 <a class="card__allow" href="<?php echo esc_url($big['link']); ?>" aria-label="詳細">
                   <span class="dli-arrow-rightbig"></span>
                 </a>
@@ -156,7 +156,7 @@ foreach ($hero_rows as $i => $words) {
                 </div>
                 <div class="voice-wrap__groupright__right__grid__card__name-jp"><?php echo esc_html($s['jp']); ?></div>
                 <div class="voice-wrap__groupright__right__grid__card__job"><?php echo esc_html($s['job']); ?></div>
-                <?php if (!$s['soon']): ?>
+                <?php if ($s['open']): ?>
                   <a class="card__allow" href="<?php echo esc_url($s['link']); ?>" aria-label="詳細">
                     <span class="dli-arrow-right"></span>
                   </a>
