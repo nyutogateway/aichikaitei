@@ -264,15 +264,18 @@ function aichi_person_card($post_id){
   if (!$profile_url) $profile_url = get_template_directory_uri() . '/img/top.png';
 
   $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
-  $soon     = get_post_status($post_id) === 'future'; // 予約投稿＝COMING SOON
+  $future   = get_post_status($post_id) === 'future'; // 予約投稿
 
-  if ($soon) { // 予約投稿は誰が出るか分からないように、名前・会社・写真を渡さない。誰が見ても押せない
-    return ['soon' => true, 'open' => false, 'img' => '', 'img_hover' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => get_permalink($post_id)];
+  // 予約投稿：ログインしていない人（編集できない人）には誰が出るか分からないように、
+  // 名前・会社・写真・リンクを渡さない → COMING SOON のカード（押せない・矢印なし）
+  if ($future && ! current_user_can('edit_post', $post_id)) {
+    return ['soon' => true, 'scheduled' => '', 'open' => false, 'img' => '', 'img_hover' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => ''];
   }
 
   return [
-    'soon'      => $soon,
-    'open'      => true, // 予約投稿（上で返す）は押せない・矢印なし
+    'soon'      => false,
+    'scheduled' => $future ? get_the_date('Y.n.j H:i', $post_id) : '', // ログイン中に見える予約投稿＝公開日時の札を付ける
+    'open'      => true,
     'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
     'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
     // トップ用の欄が空なら記事側の欄で埋める（新しい投稿もそのままカードになる）

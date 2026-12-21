@@ -84,6 +84,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .card__soon::after { content: ""; justify-self: center; width: 2em; height: 2px; margin-top: .4em; background: var(--red); }
 .card__imgwrap--big .card__soon { font-size: clamp(32px, 4vw, 60px); }
+/* ログイン中だけ見える予約投稿の札（外の人には COMING SOON のカードが出る） */
+.card__sched {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 4px 10px; background: var(--red); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: .04em;
+}
 .card.is-soon { cursor: default; }
 @media (hover: hover) {
   .card.is-soon:hover { translate: none; box-shadow: none; }

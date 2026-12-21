@@ -125,6 +125,9 @@ foreach ($hero_rows as $i => $words) {
                   <img src="<?php echo esc_url($big['img']); ?>" alt="" loading="lazy" decoding="async">
                   <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>" alt="" loading="lazy" decoding="async">
                 <?php endif; ?>
+                <?php if ($big['scheduled']): // ログイン中だけ見える：予約投稿の公開日時 ?>
+                  <span class="card__sched">予約 <?php echo esc_html($big['scheduled']); ?> 公開</span>
+                <?php endif; ?>
               </div>
               <div class="voice-wrap__groupright__right__grid__card__name">
                 <div class="voice-wrap__groupright__right__grid__card__name-enbig">
@@ -149,6 +152,9 @@ foreach ($hero_rows as $i => $words) {
                   <?php else: ?>
                     <img src="<?php echo esc_url($s['img']); ?>" alt="" loading="lazy" decoding="async">
                     <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                  <?php endif; ?>
+                  <?php if ($s['scheduled']): // ログイン中だけ見える：予約投稿の公開日時 ?>
+                    <span class="card__sched">予約 <?php echo esc_html($s['scheduled']); ?> 公開</span>
                   <?php endif; ?>
                 </div>
                 <div class="voice-wrap__groupright__right__grid__card__name-en">
