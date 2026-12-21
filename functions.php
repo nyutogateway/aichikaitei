@@ -161,6 +161,24 @@ add_action('template_redirect', function () {
   if ($future) nocache_headers();
 });
 
+/**
+ * 非公開・予約中・下書き・承認待ちの投稿の URL を開かれたら、トップへ一時転送（302）する。
+ * 編集できる人（ログイン中）は WordPress の標準どおり記事を見られる。
+ * 公開されたら普通に開けるようになるので、恒久転送（301）にはしない。キャッシュにも残さない。
+ */
+add_action('template_redirect', function () {
+  if ( ! is_404() ) return;
+  $post = null;
+  if ($p = (int) get_query_var('p'))      $post = get_post($p);
+  elseif ($name = get_query_var('name'))  $post = get_page_by_path($name, OBJECT, 'post');
+  if ( ! $post || $post->post_type !== 'post' ) return;
+  if ( ! in_array($post->post_status, ['private', 'future', 'draft', 'pending'], true) ) return;
+  if ( current_user_can('edit_post', $post->ID) ) return;
+  nocache_headers();
+  wp_safe_redirect(home_url('/'), 302);
+  exit;
+}, 1);
+
 /** メンテナンス中は管理バーに赤い印を出す（切り忘れ防止）。押すと設定画面へ */
 add_action('admin_bar_menu', function ($bar) {
   if ( ! aichi_is_maintenance() || ! current_user_can('manage_options') ) return;
