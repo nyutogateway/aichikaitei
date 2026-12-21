@@ -89,6 +89,14 @@ add_action('wp_enqueue_scripts', function () {
 }, 20);
 
 /**
+ * WordPress 6.7 以降は遅延読み込みの画像に sizes="auto, …" を付ける。
+ * Chrome はこの画像の大きさを中身と無関係に決める（contain: size）ため、
+ * 高さを写真の比率まかせ（height:auto）にした新しい投稿で、写真の枠が 1500px の高さになり
+ * 正方形の写真が枠の中央＝本文より下に出ていた。auto を付けないようにする。
+ */
+add_filter('wp_img_tag_add_auto_sizes', '__return_false');
+
+/**
  * 新しい投稿か（写真を切り抜かずに比率のまま出す投稿）。
  * 既存の30件はこれまでの見た目のまま残すため、ID で分ける。
  * 698 は既存の記事より後に作った固定ページ「トップ」の ID。これより後に作った投稿＝新しい投稿。
