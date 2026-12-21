@@ -33,7 +33,7 @@ $theme = get_template_directory_uri();
     .en { font-family:"Bebas Neue", sans-serif; letter-spacing:.04em; }
 
     .head, .foot { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px clamp(20px,5vw,56px); }
-    .logo { color:inherit; text-decoration:none; line-height:1; }
+    .logo { line-height:1; }
     .logo small { display:block; font-size:10px; letter-spacing:.12em; opacity:.6; margin-bottom:6px; }
     .logo b { font-weight:400; font-size:26px; }
     .logo b span { color:var(--red); }
@@ -56,7 +56,6 @@ $theme = get_template_directory_uri();
     }
     .msg { margin-top:clamp(36px,5vw,56px); }
     .msg h1 { font-size:clamp(20px,2.6vw,28px); font-weight:700; letter-spacing:.08em; }
-    .msg p { margin-top:14px; font-size:14px; line-height:2; opacity:.7; }
 
     .foot { font-size:11px; opacity:.5; justify-content:center; }
 
@@ -69,10 +68,10 @@ $theme = get_template_directory_uri();
 </head>
 <body>
   <header class="head">
-    <a class="logo" href="<?php echo esc_url( home_url('/') ); ?>">
+    <div class="logo">
       <small>愛知の夢と希望を育む未来のカギ</small>
       <b class="en">CLOSE UP <span>AICHI</span></b>
-    </a>
+    </div>
     <a class="heart" href="https://heartfm.jp/" target="_blank" rel="noopener"><img src="<?php echo esc_url( $theme . '/img/logo.png' ); ?>" alt="Heart FM 公式サイト"></a>
   </header>
 
@@ -80,7 +79,6 @@ $theme = get_template_directory_uri();
     <p class="lamp en" aria-hidden="true">ON AIR</p>
     <div class="msg">
       <h1>ただいまメンテナンス中です</h1>
-      <p>しばらくしてから、もう一度お越しください。</p>
     </div>
   </main>
 
