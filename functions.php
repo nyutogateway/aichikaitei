@@ -266,6 +266,10 @@ function aichi_person_card($post_id){
   $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
   $soon     = get_post_status($post_id) === 'future'; // 予約投稿＝COMING SOON
 
+  if ($soon) { // 予約投稿は誰が出るか分からないように、名前・会社・写真を渡さない
+    return ['soon' => true, 'open' => current_user_can('edit_post', $post_id), 'img' => '', 'img_hover' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => get_permalink($post_id)];
+  }
+
   return [
     'soon'      => $soon,
     'open'      => !$soon || current_user_can('edit_post', $post_id), // 予約投稿はログイン中の編集できる人だけ記事を開ける

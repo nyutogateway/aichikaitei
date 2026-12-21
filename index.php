@@ -119,10 +119,10 @@ foreach ($hero_rows as $i => $words) {
             <!-- 大カード -->
             <div class="<?php echo esc_attr($p); ?>__right__grid__card-big card<?php echo $big['soon'] ? ' is-soon' : ''; ?>">
               <div class="card__imgwrap card__imgwrap--big">
-                <img src="<?php echo esc_url($big['img']); ?>" alt="" loading="lazy" decoding="async">
-                <?php if ($big['soon']): ?>
+                <?php if ($big['soon']): // 誰が出るかは公開まで出さない（名前・写真は HTML にも入れない） ?>
                   <span class="card__soon en">COMING SOON</span>
                 <?php else: ?>
+                  <img src="<?php echo esc_url($big['img']); ?>" alt="" loading="lazy" decoding="async">
                   <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>" alt="" loading="lazy" decoding="async">
                 <?php endif; ?>
               </div>
@@ -144,10 +144,10 @@ foreach ($hero_rows as $i => $words) {
             <?php foreach ($smalls as $i => $s): ?>
               <div class="<?php echo esc_attr($p . '__right__grid__card-small' . ($i + 1)); ?> card<?php echo $s['soon'] ? ' is-soon' : ''; ?>">
                 <div class="card__imgwrap card__imgwrap--small">
-                  <img src="<?php echo esc_url($s['img']); ?>" alt="" loading="lazy" decoding="async">
-                  <?php if ($s['soon']): ?>
+                  <?php if ($s['soon']): // 誰が出るかは公開まで出さない（名前・写真は HTML にも入れない） ?>
                     <span class="card__soon en">COMING SOON</span>
                   <?php else: ?>
+                    <img src="<?php echo esc_url($s['img']); ?>" alt="" loading="lazy" decoding="async">
                     <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>" alt="" loading="lazy" decoding="async">
                   <?php endif; ?>
                 </div>
