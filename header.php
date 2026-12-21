@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Hina+Mincho&family=Noto+Sans+JP:wght@100..900&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
 
   <?php /* 描画前に html へ状態クラスを付ける（オープニング・ページ遷移のチラつき防止）。motion.js と対 */ ?>
   <script>(function(d){d.classList.add('js-m');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&!sessionStorage.getItem('m-opened'))d.classList.add('is-opening');if(!r&&sessionStorage.getItem('m-pt'))d.classList.add('is-pt');}catch(e){}})(document.documentElement);</script>

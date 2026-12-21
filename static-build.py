@@ -288,6 +288,12 @@ def clean(src, slug):
     # 8) 「30」の撤去（名称から30を外す）
     for a, b in REBRAND:
         s = s.replace(a, b)
+    # 9) 軽量化（テーマと同じ）：使っていないフォントを外す・地図を JPEG に・動画は圧縮版を画面に入ってから読む
+    s = s.replace("family=Bebas+Neue&family=Hina+Mincho&family=Noto+Sans+JP:wght@100..900&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap",
+                  "family=Bebas+Neue&family=Noto+Sans+JP:wght@100..900&display=swap")
+    s = s.replace('img/logoarea.png" alt="heartfm">', 'img/logoarea.jpg" alt="heartfm" loading="lazy" decoding="async">')
+    s = re.sub(r'<video autoplay loop muted playsinline id="bg-video">\s*<source src="[^"]*topmovie\.mp4" type="video/mp4" ?>',
+               '<video loop muted playsinline preload="none" poster="img/topmovie.jpg" id="bg-video">\n                <source src="img/topmovie.mp4" type="video/mp4">', s)
     return s
 
 for slug in slugs:

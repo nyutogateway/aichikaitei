@@ -87,6 +87,20 @@
     });
   }
 
+  /* ---------- トップの動画：画面に入ったら読み込んで再生、外れたら止める（開いた瞬間に重い動画を読ませない） ---------- */
+  if (video) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+          else video.pause();
+        });
+      }, { rootMargin: '200px 0px' }).observe(video);
+    } else {
+      video.autoplay = true; video.play();
+    }
+  }
+
   /* ---------- 記事：冒頭の本文を TOP の AICHI STORIES のように写真の上に置く ----------
      すぐ下の横長写真（.about-wrap__img）を冒頭ブロックの背景に移し、元の写真の帯は隠す */
   (function lead() {

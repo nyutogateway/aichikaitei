@@ -168,12 +168,27 @@ add_action('wp_before_admin_bar_render', function () {
  * ========================================================= */
 
 /** ACF の画像（配列 / ID / URL）を URL にそろえる */
+/** ACF の画像（配列・ID・URL のどれでも）→ 添付ファイル ID。分からなければ 0 */
+function aichi_img_id_from_any($img){
+  if (empty($img)) return 0;
+  if (is_array($img) && !empty($img['ID'])) return (int) $img['ID'];
+  if (is_numeric($img))                      return (int) $img;
+  if (is_string($img))                       return (int) attachment_url_to_postid($img); // URL で返す設定でも縮小版を使えるように
+  return 0;
+}
+
+/** ACF の画像 → 指定サイズの URL（元の大きな画像をそのまま読ませない） */
 function aichi_img_url_from_any($img, $size = 'large'){
   if (empty($img)) return '';
-  if (is_array($img) && !empty($img['ID'])) return wp_get_attachment_image_url((int)$img['ID'], $size) ?: '';
-  if (is_numeric($img))                      return wp_get_attachment_image_url((int)$img, $size) ?: '';
-  if (is_string($img))                       return $img;
-  return '';
+  $id = aichi_img_id_from_any($img);
+  if ($id && ($u = wp_get_attachment_image_url($id, $size))) return $u;
+  return is_string($img) ? $img : '';
+}
+
+/** ACF の画像 → srcset（画面に合った大きさを選ばせる）。作れなければ空 */
+function aichi_img_srcset_from_any($img, $size = 'medium_large'){
+  $id = aichi_img_id_from_any($img);
+  return $id ? (string) wp_get_attachment_image_srcset($id, $size) : '';
 }
 
 /**
@@ -258,32 +273,45 @@ function aichi_top_post_ids(){
 
 /** 投稿 → カード表示用データ（最初＝logo_card、ホバー＝profile_image） */
 function aichi_person_card($post_id){
+  // カードの表示は 300px 前後なので、元の 1024px ではなく medium_large（768px）＋ srcset で軽くする
   // profile_image → アイキャッチ → ダミー
-  $profile_url = aichi_img_url_from_any(get_field('profile_image', $post_id), 'large');
-  if (!$profile_url && has_post_thumbnail($post_id)) $profile_url = get_the_post_thumbnail_url($post_id, 'large');
-  if (!$profile_url) $profile_url = get_template_directory_uri() . '/img/top.png';
+  $profile_raw = get_field('profile_image', $post_id);
+  if (!$profile_raw && has_post_thumbnail($post_id)) $profile_raw = get_post_thumbnail_id($post_id);
+  $profile_url = aichi_img_url_from_any($profile_raw, 'medium_large');
+  $profile_set = aichi_img_srcset_from_any($profile_raw);
+  if (!$profile_url) { $profile_url = get_template_directory_uri() . '/img/top.png'; $profile_set = ''; }
 
-  $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
+  $logo_raw = get_field('logo_card', $post_id);
+  $logo_url = aichi_img_url_from_any($logo_raw, 'medium_large');
+  $logo_set = $logo_url ? aichi_img_srcset_from_any($logo_raw) : '';
   $future   = get_post_status($post_id) === 'future'; // 予約投稿
 
   // 予約投稿：ログインしていない人（編集できない人）には誰が出るか分からないように、
   // 名前・会社・写真・リンクを渡さない → COMING SOON のカード（押せない・矢印なし）
   if ($future && ! current_user_can('edit_post', $post_id)) {
-    return ['soon' => true, 'scheduled' => '', 'open' => false, 'img' => '', 'img_hover' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => ''];
+    return ['soon' => true, 'scheduled' => '', 'open' => false, 'img' => '', 'img_srcset' => '', 'img_hover' => '', 'hover_srcset' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => ''];
   }
 
   return [
     'soon'      => false,
     'scheduled' => $future ? get_the_date('Y.n.j H:i', $post_id) : '', // ログイン中に見える予約投稿＝公開日時の札を付ける
     'open'      => true,
-    'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
-    'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
+    'img'         => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
+    'img_srcset'  => $logo_url ? $logo_set : $profile_set,
+    'img_hover'   => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
+    'hover_srcset'=> $profile_set,
     // トップ用の欄が空なら記事側の欄で埋める（新しい投稿もそのままカードになる）
     'en'        => (string) (get_field('top_name_en', $post_id) ?: get_field('name_en', $post_id) ?: ''),
     'jp'        => (string) (get_field('name', $post_id) ?: get_the_title($post_id)),
     'job'       => (string) (get_field('top_company', $post_id) ?: get_field('company', $post_id) ?: ''),
     'link'      => get_permalink($post_id),
   ];
+}
+
+/** カード画像の srcset と sizes を出す（カードは PC で 300px 前後、スマホで画面の半分弱） */
+function aichi_srcset_attr($srcset){
+  if (!$srcset) return;
+  echo ' srcset="' . esc_attr($srcset) . '" sizes="(max-width: 760px) 50vw, 320px"';
 }
 
 /** ブロックのギャラリー画像 URL（記事テンプレート用） */

@@ -122,8 +122,8 @@ foreach ($hero_rows as $i => $words) {
                 <?php if ($big['soon']): // 誰が出るかは公開まで出さない（名前・写真は HTML にも入れない） ?>
                   <span class="card__soon en">COMING SOON</span>
                 <?php else: ?>
-                  <img src="<?php echo esc_url($big['img']); ?>" alt="" loading="lazy" decoding="async">
-                  <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                  <img src="<?php echo esc_url($big['img']); ?>"<?php aichi_srcset_attr($big['img_srcset']); ?> alt="" loading="lazy" decoding="async">
+                  <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>"<?php aichi_srcset_attr($big['hover_srcset']); ?> alt="" loading="lazy" decoding="async">
                 <?php endif; ?>
                 <?php if ($big['scheduled']): // ログイン中だけ見える：予約投稿の公開日時 ?>
                   <span class="card__sched">予約 <?php echo esc_html($big['scheduled']); ?> 公開</span>
@@ -150,8 +150,8 @@ foreach ($hero_rows as $i => $words) {
                   <?php if ($s['soon']): // 誰が出るかは公開まで出さない（名前・写真は HTML にも入れない） ?>
                     <span class="card__soon en">COMING SOON</span>
                   <?php else: ?>
-                    <img src="<?php echo esc_url($s['img']); ?>" alt="" loading="lazy" decoding="async">
-                    <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url($s['img']); ?>"<?php aichi_srcset_attr($s['img_srcset']); ?> alt="" loading="lazy" decoding="async">
+                    <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>"<?php aichi_srcset_attr($s['hover_srcset']); ?> alt="" loading="lazy" decoding="async">
                   <?php endif; ?>
                   <?php if ($s['scheduled']): // ログイン中だけ見える：予約投稿の公開日時 ?>
                     <span class="card__sched">予約 <?php echo esc_html($s['scheduled']); ?> 公開</span>
@@ -181,7 +181,8 @@ foreach ($hero_rows as $i => $words) {
 </section>
 
 <section class="movie" id="movie">
-  <video autoplay loop muted playsinline id="bg-video">
+  <?php /* 動画は画面に入ってから読み込んで再生（motion.js）。それまでは静止画 */ ?>
+  <video loop muted playsinline preload="none" poster="<?php echo esc_url( get_template_directory_uri() . '/img/topmovie.jpg' ); ?>" id="bg-video">
     <source src="<?php echo esc_url( get_template_directory_uri() . '/img/topmovie.mp4' ); ?>" type="video/mp4">
     お使いのブラウザは動画タグをサポートしていません。
   </video>
@@ -217,7 +218,7 @@ foreach ($hero_rows as $i => $words) {
         </div>
       </div>
       <div class="heart-wrap__right__img">
-        <img src="<?php echo esc_url( get_template_directory_uri() . '/img/logoarea.png' ); ?>" alt="heartfm">
+        <img src="<?php echo esc_url( get_template_directory_uri() . '/img/logoarea.jpg' ); ?>" alt="heartfm" loading="lazy" decoding="async">
       </div>
     </div>
   </div>
