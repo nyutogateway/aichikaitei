@@ -74,6 +74,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   padding: var(--sec-y) 0;
 }
 .voice .card { color: var(--paper); } /* カードは黒地のまま（文字色を元の白に固定） */
+
+/* 予約投稿のカード：写真を落として COMING SOON。リンクもホバーの動きもなし */
+.card.is-soon .card__imgwrap img { filter: grayscale(1) blur(3px) brightness(.4); } /* 白いロゴでも文字が読める暗さ */
+.card__soon {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-content: start center; padding-top: 24%; text-align: center; /* 下半分はローマ字の名前と重なるので上寄せ */
+  font-size: clamp(22px, 2.4vw, 34px); line-height: 1; letter-spacing: .08em; color: var(--paper);
+}
+.card__soon::after { content: ""; justify-self: center; width: 2em; height: 2px; margin-top: .4em; background: var(--red); }
+.card__imgwrap--big .card__soon { font-size: clamp(32px, 4vw, 60px); }
+.card.is-soon { cursor: default; }
+@media (hover: hover) {
+  .card.is-soon:hover { translate: none; box-shadow: none; }
+  .card.is-soon:hover .card__imgwrap img { scale: 1; opacity: 1; }
+}
 .voice-wrap { margin-top: 0; margin-bottom: 0; }
 .voice-wrap > .voice-wrap__groupright,
 .voice-wrap > .voice-wrap__groupleft { margin-top: var(--block-y); }

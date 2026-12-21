@@ -137,6 +137,17 @@ add_action('template_redirect', function () {
   exit;
 }, 0);
 
+/**
+ * 予約投稿があるあいだはトップをサーバーキャッシュ（Xserver など）に残さない。
+ * 残すと公開日時を過ぎても COMING SOON のままのページが配られるうえ、
+ * アクセスが PHP まで届かず WordPress の予約公開（WP-Cron）も遅れるため。
+ */
+add_action('template_redirect', function () {
+  if ( ! is_front_page() ) return;
+  $future = get_posts(['post_type' => 'post', 'post_status' => 'future', 'posts_per_page' => 1, 'fields' => 'ids']);
+  if ($future) nocache_headers();
+});
+
 /** メンテナンス中は管理バーに赤い印を出す（切り忘れ防止）。押すと設定画面へ */
 add_action('admin_bar_menu', function ($bar) {
   if ( ! aichi_is_maintenance() || ! current_user_can('manage_options') ) return;
@@ -210,14 +221,15 @@ function aichi_hero_logo_fix($url){
 }
 
 /**
- * トップのカードに並べる投稿 ID：公開中の投稿をすべて
+ * トップのカードに並べる投稿 ID：公開中の投稿と予約投稿をすべて
+ * （予約投稿は「COMING SOON」のカードになり、公開日時が来て WordPress が公開すると普通のカードになる）
  * 1. 固定ページ「トップ」の ACF「top_picks」に入れた投稿（その順番）
  * 2. 残りを sort_order の小さい順 → 新しい順（sort_order が空のものは後ろ）
  */
 function aichi_top_post_ids(){
   $q = new WP_Query([
     'post_type'           => 'post',
-    'post_status'         => 'publish',
+    'post_status'         => ['publish', 'future'],
     'posts_per_page'      => -1,
     'fields'              => 'ids',
     'orderby'             => 'date',
@@ -238,7 +250,7 @@ function aichi_top_post_ids(){
   $front  = (int) get_option('page_on_front') ?: (is_page() ? get_queried_object_id() : 0); // 表示設定でトップに指定した固定ページ
   $picked = $front ? (array) get_field('top_picks', $front) : [];
   $picked = array_map(fn($p) => is_object($p) ? (int)$p->ID : (int)$p, $picked);
-  $picked = array_values(array_intersect($picked, $all)); // 非公開・削除済みは除く
+  $picked = array_values(array_intersect($picked, $all)); // 下書き・非公開・削除済みは除く
 
   return array_values(array_unique(array_merge($picked, $all)));
 }
@@ -253,6 +265,7 @@ function aichi_person_card($post_id){
   $logo_url = aichi_img_url_from_any(get_field('logo_card', $post_id), 'large');
 
   return [
+    'soon'      => get_post_status($post_id) === 'future', // 予約投稿＝COMING SOON（リンクなし）
     'img'       => $logo_url ?: $profile_url,   // まずロゴ、なければプロフィール
     'img_hover' => $profile_url ?: $logo_url,   // まずプロフィール、なければロゴ
     // トップ用の欄が空なら記事側の欄で埋める（新しい投稿もそのままカードになる）

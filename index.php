@@ -88,7 +88,7 @@ foreach ($hero_rows as $i => $words) {
     </div>
 
     <?php
-    // 公開中の投稿をすべて（「先頭に出す投稿」→ 並び順 → 新しい順）。functions.php の aichi_top_post_ids()
+    // 公開中の投稿と予約投稿をすべて（「先頭に出す投稿」→ 並び順 → 新しい順）。functions.php の aichi_top_post_ids()
     $post_ids = aichi_top_post_ids();
 
     // 5件ずつ（[大1, 小4]）。奇数グループは旗が左、偶数は右
@@ -117,10 +117,14 @@ foreach ($hero_rows as $i => $words) {
           <div class="<?php echo esc_attr($p); ?>__right__grid">
 
             <!-- 大カード -->
-            <div class="<?php echo esc_attr($p); ?>__right__grid__card-big card">
+            <div class="<?php echo esc_attr($p); ?>__right__grid__card-big card<?php echo $big['soon'] ? ' is-soon' : ''; ?>">
               <div class="card__imgwrap card__imgwrap--big">
                 <img src="<?php echo esc_url($big['img']); ?>" alt="" loading="lazy" decoding="async">
-                <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                <?php if ($big['soon']): ?>
+                  <span class="card__soon en">COMING SOON</span>
+                <?php else: ?>
+                  <img class="is-hover" src="<?php echo esc_url($big['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                <?php endif; ?>
               </div>
               <div class="voice-wrap__groupright__right__grid__card__name">
                 <div class="voice-wrap__groupright__right__grid__card__name-enbig">
@@ -129,26 +133,34 @@ foreach ($hero_rows as $i => $words) {
                 <div class="voice-wrap__groupright__right__grid__card__name-jpbig"><?php echo esc_html($big['jp']); ?></div>
                 <div class="voice-wrap__groupright__right__grid__card__jobbig"><?php echo esc_html($big['job']); ?></div>
               </div>
-              <a class="card__allow" href="<?php echo esc_url($big['link']); ?>" aria-label="詳細">
-                <span class="dli-arrow-rightbig"></span>
-              </a>
+              <?php if (!$big['soon']): ?>
+                <a class="card__allow" href="<?php echo esc_url($big['link']); ?>" aria-label="詳細">
+                  <span class="dli-arrow-rightbig"></span>
+                </a>
+              <?php endif; ?>
             </div>
 
             <!-- 小カード 最大4 -->
             <?php foreach ($smalls as $i => $s): ?>
-              <div class="<?php echo esc_attr($p . '__right__grid__card-small' . ($i + 1)); ?> card">
+              <div class="<?php echo esc_attr($p . '__right__grid__card-small' . ($i + 1)); ?> card<?php echo $s['soon'] ? ' is-soon' : ''; ?>">
                 <div class="card__imgwrap card__imgwrap--small">
                   <img src="<?php echo esc_url($s['img']); ?>" alt="" loading="lazy" decoding="async">
-                  <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                  <?php if ($s['soon']): ?>
+                    <span class="card__soon en">COMING SOON</span>
+                  <?php else: ?>
+                    <img class="is-hover" src="<?php echo esc_url($s['img_hover']); ?>" alt="" loading="lazy" decoding="async">
+                  <?php endif; ?>
                 </div>
                 <div class="voice-wrap__groupright__right__grid__card__name-en">
                   <p><?php echo nl2br(esc_html($s['en'])); ?></p>
                 </div>
                 <div class="voice-wrap__groupright__right__grid__card__name-jp"><?php echo esc_html($s['jp']); ?></div>
                 <div class="voice-wrap__groupright__right__grid__card__job"><?php echo esc_html($s['job']); ?></div>
-                <a class="card__allow" href="<?php echo esc_url($s['link']); ?>" aria-label="詳細">
-                  <span class="dli-arrow-right"></span>
-                </a>
+                <?php if (!$s['soon']): ?>
+                  <a class="card__allow" href="<?php echo esc_url($s['link']); ?>" aria-label="詳細">
+                    <span class="dli-arrow-right"></span>
+                  </a>
+                <?php endif; ?>
               </div>
             <?php endforeach; ?>
 
