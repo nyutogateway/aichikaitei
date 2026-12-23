@@ -19,8 +19,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
 
-  <?php /* 描画前に html へ状態クラスを付ける（オープニング・ページ遷移のチラつき防止）。motion.js と対 */ ?>
-  <script>(function(d){d.classList.add('js-m');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&!sessionStorage.getItem('m-opened'))d.classList.add('is-opening');if(!r&&sessionStorage.getItem('m-pt'))d.classList.add('is-pt');}catch(e){}})(document.documentElement);</script>
+  <?php /* 描画前に html へ状態クラスを付ける（オープニング・ページ遷移のチラつき防止）。motion.js と対
+     オープニング（is-opening＝黒い幕）はトップだけ。記事ページで付くと、幕を外す処理がなく真っ黒のままになる */ ?>
+  <script>(function(d){d.classList.add('js-m');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(<?php echo is_front_page() ? 'true' : 'false'; ?>&&!r&&!sessionStorage.getItem('m-opened'))d.classList.add('is-opening');if(!r&&sessionStorage.getItem('m-pt'))d.classList.add('is-pt');}catch(e){}})(document.documentElement);</script>
 
   <?php wp_head(); ?>
 </head>

@@ -440,6 +440,7 @@
       setTimeout(function () { op.remove(); }, 1200);
     }, 1900);
   } else {
+    doc.classList.remove('is-opening'); // 念のため：トップ以外で黒い幕が残らないように
     begin();
   }
 })();
