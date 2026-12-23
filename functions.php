@@ -283,7 +283,7 @@ function aichi_hero_logo_fix($url){
 function aichi_top_post_ids(){
   $q = new WP_Query([
     'post_type'           => 'post',
-    'post_status'         => ['publish', 'future'],
+    'post_status' => ['publish', 'future', 'private', 'draft'], // 非公開・下書き（仮）も枠を確保して COMING SOON にする
     'posts_per_page'      => -1,
     'fields'              => 'ids',
     'orderby'             => 'date',
@@ -297,8 +297,12 @@ function aichi_top_post_ids(){
   $rank = [];
   foreach ($all as $i => $id) {
     $o = get_field('sort_order', $id);
-    $rank[$id] = [($o === null || $o === '') ? PHP_INT_MAX : (int)$o, $i]; // 同じ順位なら新しい順
+    $empty = ($o === null || $o === '');
+    // 非公開・下書きで順番が空のものはトップに出さない（枠を取るのは順番を入れたものだけ）
+    if ($empty && in_array(get_post_status($id), ['private', 'draft'], true)) { unset($all[$i]); continue; }
+    $rank[$id] = [$empty ? PHP_INT_MAX : (int)$o, $i]; // 同じ順位なら新しい順
   }
+  $all = array_values($all);
   usort($all, fn($a, $b) => $rank[$a] <=> $rank[$b]);
 
   $front  = (int) get_option('page_on_front') ?: (is_page() ? get_queried_object_id() : 0); // 表示設定でトップに指定した固定ページ
@@ -323,10 +327,12 @@ function aichi_person_card($post_id){
   $logo_url = aichi_img_url_from_any($logo_raw, 'medium_large');
   $logo_set = $logo_url ? aichi_img_srcset_from_any($logo_raw) : '';
   $future   = get_post_status($post_id) === 'future'; // 予約投稿
+  $hidden = in_array(get_post_status($post_id), ['future', 'private', 'draft'], true); // 予約・非公開・下書き（仮）
 
   // 予約投稿：ログインしていない人（編集できない人）には誰が出るか分からないように、
   // 名前・会社・写真・リンクを渡さない → COMING SOON のカード（押せない・矢印なし）
-  if ($future && ! current_user_can('edit_post', $post_id)) {
+  // 非公開・下書き（仮）はログイン中でも COMING SOON。予約投稿だけはログイン中に中身が見える
+  if (in_array(get_post_status($post_id), ['private', 'draft'], true) || ($hidden && ! current_user_can('edit_post', $post_id))) {
     return ['soon' => true, 'scheduled' => '', 'open' => false, 'img' => '', 'img_srcset' => '', 'img_hover' => '', 'hover_srcset' => '', 'en' => '', 'jp' => '', 'job' => '', 'link' => ''];
   }
 
