@@ -419,6 +419,16 @@
     if (e.persisted) { pt.classList.remove('is-in', 'is-cover'); pt.classList.add('is-out'); }
   });
 
+  /* ---------- スマホ（ホバーできない端末）：カードが画面の中央に来たら写真を切り替える ---------- */
+  if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+    var centerIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-center', e.isIntersecting); });
+    }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 }); // 画面の真ん中の線にかかっている間
+    $$('.card').forEach(function (c) {
+      if (!c.classList.contains('is-soon') && c.querySelector('.card__imgwrap img.is-hover')) centerIo.observe(c);
+    });
+  }
+
   /* ---------- オープニング → 開始 ---------- */
   function begin() { observeAll(); startHero(); onScroll(); }
   if (isTop && doc.classList.contains('is-opening')) {

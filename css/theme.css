@@ -91,6 +91,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: .04em;
 }
 .card.is-soon { cursor: default; }
+/* スマホ：ホバーの代わりに、カードが画面の中央に来たら写真を切り替える（motion.js が .is-center を付ける） */
+@media (hover: none) {
+  .card.is-center .card__imgwrap img.is-hover { opacity: 1; }
+  .card.is-center .card__imgwrap img:first-child { opacity: 0; }
+}
 @media (hover: hover) {
   .card.is-soon:hover { translate: none; box-shadow: none; }
   .card.is-soon:hover .card__imgwrap img { scale: 1; opacity: 1; }
