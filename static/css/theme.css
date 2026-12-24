@@ -74,6 +74,53 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   padding: var(--sec-y) 0;
 }
 .voice .card { color: var(--paper); } /* カードは黒地のまま（文字色を元の白に固定） */
+
+/* 予約投稿のカード：写真も名前も出さず COMING SOON だけ。ホバーの動きもなし */
+.card.is-soon .card__imgwrap { background: #1c1c1f; }
+.card__soon {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-content: center; text-align: center;
+  font-size: clamp(22px, 2.4vw, 34px); line-height: 1; letter-spacing: .08em; color: var(--paper);
+}
+.card__soon::after { content: ""; justify-self: center; width: 2em; height: 2px; margin-top: .4em; background: var(--red); }
+.card__imgwrap--big .card__soon { font-size: clamp(32px, 4vw, 60px); }
+/* ログイン中だけ見える予約投稿の札（外の人には COMING SOON のカードが出る） */
+.card__sched {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 4px 10px; background: var(--red); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: .04em;
+}
+.card.is-soon { cursor: default; }
+/* スマホ：大きいカードの写真を、下の小さいカードの写真と同じ大きさに
+   （写真の幅＝カードの半分－すき間の半分＝小カード1枚の幅。正方形にして、大カードの段の高さは写真に合わせる） */
+@media screen and (max-width: 760px) {
+  .voice-wrap__groupright__right__grid,
+  .voice-wrap__groupleft__right__grid {
+    grid-template-rows: auto repeat(10, var(--cell-h));
+  }
+  .voice-wrap__groupright__right__grid > [class*="card-big"],
+  .voice-wrap__groupleft__right__grid > [class*="card-big"] { height: auto; }
+  .voice-wrap__groupright__right__grid > [class*="card-big"],
+  .voice-wrap__groupleft__right__grid > [class*="card-big"] { grid-area: 1 / 1 / span 1 / span 4; }
+  .voice-wrap__groupright__right__grid > [class*="card-small1"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small1"] { grid-area: 2 / 1 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small2"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small2"] { grid-area: 2 / 3 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small3"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small3"] { grid-area: 7 / 1 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small4"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small4"] { grid-area: 7 / 3 / span 5 / span 2; }
+  .card__imgwrap--big { flex: none; width: calc(50% - var(--gap) / 2); height: auto; aspect-ratio: 1 / 1; }
+}
+/* スマホ：ホバーの代わりに、カードが画面の中央に来たら写真を切り替える（motion.js が .is-center を付ける） */
+@media (hover: none) {
+  .card.is-center .card__imgwrap img.is-hover { opacity: 1; }
+  .card.is-center .card__imgwrap img:first-child { opacity: 0; }
+}
+@media (hover: hover) {
+  .card.is-soon:hover { translate: none; box-shadow: none; }
+  .card.is-soon:hover .card__imgwrap img { scale: 1; opacity: 1; }
+}
 .voice-wrap { margin-top: 0; margin-bottom: 0; }
 .voice-wrap > .voice-wrap__groupright,
 .voice-wrap > .voice-wrap__groupleft { margin-top: var(--block-y); }
@@ -470,9 +517,39 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media screen and (max-width: 780px) {
   .about-wrap__body__block__left img,
   .about-wrap__body__block2__left img {
-    width: 90%;
-    margin: 0 auto 20px !important; /* 旧CSSが !important で左右どちらかに寄せているため */
+    /* スマホは写真を画面の横幅いっぱいに（本文の左右の余白を打ち消す） */
+    width: 100vw;
+    max-width: none;
+    margin: 0 calc(50% - 50vw) 24px !important; /* 旧CSSが !important で左右どちらかに寄せているため */
   }
+  /* 見出しも本文の横幅いっぱいに左寄せ（中央に縮んで寄っていた）。
+     赤い印は h2::before の細い線。旧CSSの旗形（見出しの ::before）は左へずらすと見えてしまうので消す */
+  .top + .about .about-wrap__body__title,
+  .top + .about .about-wrap__body__title2 {
+    align-self: stretch;
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .top + .about .about-wrap__body__title::before,
+  .top + .about .about-wrap__body__title2::before { display: none; }
+}
+
+/* 7-5b. 新しい投稿（functions.php の aichi_is_new_style_post）
+   本文横の写真：正方形（1:1）で固定、上端は本文の始まりにそろえる。スマホでも正方形。
+   区切りの写真：横幅は画面いっぱい、高さは写真の比率（テンプレートが --ar で渡す）
+   既存の投稿はこれまでどおり（横の写真は正方形・スマホは 16:13、区切りは横長 2.35:1） */
+.is-photo-natural .top + .about .about-wrap__body__block__left img,
+.is-photo-natural .top + .about .about-wrap__body__block2__left img {
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.is-photo-natural .top + .about .about-wrap__img[style*="--ar"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ar);
+  background-size: cover;
 }
 
 /* 7-6. 冒頭の本文：TOP の AICHI STORIES と同じ組み方

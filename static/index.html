@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Hina+Mincho&family=Noto+Sans+JP:wght@100..900&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
   <title>CLOSE UP AICHI</title>
 		<link rel='stylesheet' id='theme-reset-css' href='css/reset.css' media='all' />
 <link rel='stylesheet' id='theme-main-css' href='css/main.css' media='all' />
@@ -879,8 +879,8 @@ CHIHARU</p>
 </section>
 
         <section class="movie" id="movie">
-        <video autoplay loop muted playsinline id="bg-video">
-                <source src="https://closeup-aichi.com/wp-content/themes/aichiwp/img/topmovie.mp4" type="video/mp4" >
+        <video loop muted playsinline preload="none" poster="img/topmovie.jpg" id="bg-video">
+                <source src="img/topmovie.mp4" type="video/mp4">
                 お使いのブラウザは動画タグをサポートしていません。
             </video>    
             <div class="sound">
@@ -914,7 +914,7 @@ CHIHARU</p>
                     </div>
                 </div>
                 <div class="heart-wrap__right__img">
-                <img src="img/logoarea.png" alt="heartfm">
+                <img src="img/logoarea.jpg" alt="heartfm" loading="lazy" decoding="async">
                 </div>
                 </div>
             </div>

@@ -6,6 +6,8 @@
   var doc = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isTop = !!document.querySelector('.hero');
+  // 画像・動画はこのファイル（…/js/motion.js）の隣の img/ から読む。静的版でも WordPress テーマでも同じ書き方で動く
+  var assetBase = ((document.currentScript && document.currentScript.src) || '').replace(/js\/motion\.js(\?.*)?$/, '');
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -83,6 +85,20 @@
         icon.classList.toggle('fa-volume-off', !on);
       }
     });
+  }
+
+  /* ---------- トップの動画：画面に入ったら読み込んで再生、外れたら止める（開いた瞬間に重い動画を読ませない） ---------- */
+  if (video) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+          else video.pause();
+        });
+      }, { rootMargin: '200px 0px' }).observe(video);
+    } else {
+      video.autoplay = true; video.play();
+    }
   }
 
   /* ---------- 記事：冒頭の本文を TOP の AICHI STORIES のように写真の上に置く ----------
@@ -299,8 +315,8 @@
     v.muted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.preload = 'none';
-    v.poster = 'img/aboutsea.jpg';
-    v.src = 'img/aboutsea.mp4';
+    v.poster = assetBase + 'img/aboutsea.jpg';
+    v.src = assetBase + 'img/aboutsea.mp4';
     wrap.insertBefore(v, wrap.firstChild);
     v.addEventListener('playing', function () { v.classList.add('is-playing'); });
     new IntersectionObserver(function (es) {
@@ -330,6 +346,7 @@
       cols.forEach(function (c) {
         c.track.innerHTML = '<span>' + text + '</span>';
         c.unit = c.track.firstChild.getBoundingClientRect().height;
+        if (!c.unit) return; // 非表示の列（SP の右側）は高さ 0。割り算できないので何もしない
         var n = Math.max(2, Math.ceil(sec.offsetHeight / c.unit) + 2);
         c.track.innerHTML = new Array(n + 1).join('<span>' + text + '</span>');
       });
@@ -343,6 +360,7 @@
     (function loop() {
       if (on) {
         cols.forEach(function (c) {
+          if (!c.unit) return;
           c.y += c.dir * (0.5 + Math.abs(speed) * 0.05);
           if (c.y <= -c.unit) c.y += c.unit;
           if (c.y >= 0) c.y -= c.unit;
@@ -401,6 +419,16 @@
     if (e.persisted) { pt.classList.remove('is-in', 'is-cover'); pt.classList.add('is-out'); }
   });
 
+  /* ---------- スマホ（ホバーできない端末）：カードが画面の中央に来たら写真を切り替える ---------- */
+  if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+    var centerIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-center', e.isIntersecting); });
+    }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 }); // 画面の真ん中の線にかかっている間
+    $$('.card').forEach(function (c) {
+      if (!c.classList.contains('is-soon') && c.querySelector('.card__imgwrap img.is-hover')) centerIo.observe(c);
+    });
+  }
+
   /* ---------- オープニング → 開始 ---------- */
   function begin() { observeAll(); startHero(); onScroll(); }
   if (isTop && doc.classList.contains('is-opening')) {
@@ -422,6 +450,7 @@
       setTimeout(function () { op.remove(); }, 1200);
     }, 1900);
   } else {
+    doc.classList.remove('is-opening'); // 念のため：トップ以外で黒い幕が残らないように
     begin();
   }
 })();

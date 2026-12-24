@@ -116,7 +116,6 @@ $txt4  = get_field('article_txt4');
       <div class="top-wrap__right__flag">
         <p class="top-wrap__right__flag__top">CLOSE UP</p>
         <p class="top-wrap__right__flag__middle">AICHI</p>
-        <p class="top-wrap__right__flag__under">30</p>
       </div>
     </div>
   </div>
@@ -145,7 +144,7 @@ $txt4  = get_field('article_txt4');
 
     <!-- A：単独画像1（背景ブロック） -->
     <?php if ($img1): $u = aichi_img_url($img1); ?>
-      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')"' : ''; ?>></div>
+      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')' . (($r = aichi_img_ratio_from_any($img1)) ? ';--ar:' . esc_attr($r) : '') . '"' : ''; ?>></div>
     <?php endif; ?>
 
     <!-- B：見出し2 + 本文2 + 右寄せ画像 -->
@@ -171,7 +170,7 @@ $txt4  = get_field('article_txt4');
 
     <!-- B：単独画像2（背景ブロック） -->
     <?php if ($img2): $u = aichi_img_url($img2); ?>
-      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')"' : ''; ?>></div>
+      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')' . (($r = aichi_img_ratio_from_any($img2)) ? ';--ar:' . esc_attr($r) : '') . '"' : ''; ?>></div>
     <?php endif; ?>
 
     <!-- C：見出し3 + 左画像 + 本文3 -->
@@ -197,7 +196,7 @@ $txt4  = get_field('article_txt4');
 
     <!-- C：単独画像3（背景ブロック） -->
     <?php if ($img3): $u = aichi_img_url($img3); ?>
-      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')"' : ''; ?>></div>
+      <div class="about-wrap__img"<?php echo $u ? ' style="background-image:url('.esc_url($u).')' . (($r = aichi_img_ratio_from_any($img3)) ? ';--ar:' . esc_attr($r) : '') . '"' : ''; ?>></div>
     <?php endif; ?>
 
     <!-- D：見出し4 + 本文4 -->

@@ -1,224 +1,190 @@
 @charset "UTF-8";
+/* 旧テーマCSSから未使用ルールを除去して整理（css/contact.css） */
 .contact-wrap {
-    width: 100%;
-    margin: 80px auto;
+  width: 100%;
+  margin: 80px auto;
 }
 .contact-wrap__title {
-    text-align: center;
-    font-size: 32px;
-    font-weight: bold;
-    padding:50px 0;
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  padding: 50px 0px;
 }
 .contact-wrap__form {
-    max-width: 600px;
-    margin: 80px auto;
-    box-sizing: border-box;
-    color: #fff;
-    align-items: center;
+  max-width: 600px;
+  margin: 80px auto;
+  box-sizing: border-box;
+  color: rgb(255, 255, 255);
+  align-items: center;
 }
 .contact-wrap__form__group {
-    display: grid;
-    grid-template-columns: 210px minmax(0, 1fr);
-    align-items: flex-start;
-    gap: 30px 10px;
-    margin-bottom: 25px;
-    
-  }
-  
-  /* ラベルと必須バッジ */
-  .contact-wrap__form__group p > label {
-    display: flex;
-    justify-content: space-between; /* 左テキスト／右必須 */
-    align-items: center;
-  }
-  .required {
-    margin-right:0;
-    font-size: 12px;
-    color: #fff;
-    background: #e6002d;   /* テーマ赤 */
-    padding: 2px 6px;
-    margin-left: 10px;
+  display: grid;
+  grid-template-columns: 210px minmax(0px, 1fr);
+  align-items: flex-start;
+  gap: 30px 10px;
+  margin-bottom: 25px;
 }
-  
-  /* 入力系（共通） */
-  .contact-wrap__form input[type="text"],
-  .contact-wrap__form input[type="email"],
-  contact-wrap__form input[type="tel"],
-  .contact-wrap__form textarea {
-    width: 100%;
-    max-width: 400px;             /* スクショの横幅感に寄せる */
-    background: #fff;
-    color: #111;
-    border: none;
-    border-radius: 8px;
-    padding: 18px 14px;
-    line-height: 1.6;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset,
-                0 2px 10px rgba(0,0,0,.15);
-    outline: none;
-    box-sizing: border-box;
-  }
-  .contact-wrap__form input::placeholder,
-  .contact-wrap__form textarea::placeholder {
-    color: #aaa;   /* 薄グレーで見やすく */
-  }
-  
-  
-  /* テキストエリアをそれっぽく */
-  .contact-wrap__form textarea {
-    min-height: 180px;
-    resize: vertical;
-  }
-  
-  /* 同意チェックなど横並びにしたい時のユーティリティ（必要なときに使う） */
-  .contact-wrap__form .is-inline {
-    grid-column: 1 / -1; /* 2カラムをまたぐ */
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #ddd;
-    font-size: 13px;
-  }
-  
-  /* 送信ボタン（中央・角丸・白枠） */
-  .contact-wrap__form__submit {
-    font-size:24px;
-    display: block;     /* inline-block ではなく block に */
-  margin: 60px auto 40px auto;  /* 左右自動で中央寄せ */
+.required {
+  margin-right: 0px;
+  font-size: 12px;
+  color: rgb(255, 255, 255);
+  background: rgb(230, 0, 45);
+  padding: 2px 6px;
+  margin-left: 10px;
+}
+.contact-wrap__form input[type="text"],
+.contact-wrap__form input[type="email"],
+.contact-wrap__form textarea {
+  width: 100%;
+  max-width: 400px;
+  background: rgb(255, 255, 255);
+  color: rgb(17, 17, 17);
+  border-width: medium;
+  border-style: none;
+  border-color: currentcolor;
+  border-image: none;
+  border-radius: 8px;
+  padding: 18px 14px;
+  line-height: 1.6;
+  box-shadow: rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.15) 0px 2px 10px;
+  outline: none;
+  box-sizing: border-box;
+}
+.contact-wrap__form input::placeholder,
+.contact-wrap__form textarea::placeholder {
+  color: rgb(170, 170, 170);
+}
+.contact-wrap__form textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+.contact-wrap__form .is-inline {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgb(221, 221, 221);
+  font-size: 13px;
+}
+.contact-wrap__form__submit {
+  font-size: 24px;
+  display: block;
+  margin: 60px auto 40px;
   min-width: 300px;
   padding: 16px 28px;
   border-radius: 999px;
-  background: #111;
-  color: #fff;
+  background: rgb(17, 17, 17);
+  color: rgb(255, 255, 255);
   font-weight: 700;
-  border: 2px solid #fff;
-  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  border: 2px solid rgb(255, 255, 255);
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 20px;
   cursor: pointer;
-  transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
-  }
-  .contact-wrap__form__submit:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 26px rgba(0,0,0,.45);
-  }
-  .contact-wrap__form__submit:active {
-    transform: translateY(0);
-    opacity: .9;
-  }
-/* 個人情報保護方針の行だけ整える */
-/* 通常のフォームは grid */
-.contact-wrap__form__group　p {
-    display: grid;
-    grid-template-columns: 210px minmax(0, 1fr);
-    gap: 30px 40px;
-    margin-bottom: 25px;
+  transition: transform 0.08s, box-shadow 0.2s, opacity 0.2s;
+}
+.contact-wrap__form__submit:hover {
+  transform: translateY(-1px);
+  box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 26px;
+}
+.contact-wrap__form__submit:active {
+  transform: translateY(0px);
+  opacity: 0.9;
 }
 .contact-wrap__form__group label {
   display: flex;
   justify-content: space-between;
 }
-/* チェックボックス専用 */
 .check-group {
-    display: flex; /* grid じゃなくて flex */
-    align-items: center;
-    width:100%;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
 }
-
-  .contact-wrap__form__group p label {
-    min-width: 205px; /* 左のラベル幅を固定 */
-  } 
-  input[type="checkbox" i] {
-    background-color: initial;
-    cursor: default;
-    appearance: auto;
-    box-sizing: border-box;
-    margin: 3px 3px 3px 4px;
-    padding: initial;
-    border: initial;
-    scale: 1.6;
+input[type="checkbox" i] {
+  background-color: initial;
+  cursor: default;
+  appearance: auto;
+  box-sizing: border-box;
+  margin: 3px 3px 3px 4px;
+  padding: initial;
+  border: initial;
+  scale: 1.6;
 }
 .wpcf7-list-item-label {
-  margin-left:20px;
+  margin-left: 20px;
 }
 @media screen and (max-width: 600px) {
-    .contact-wrap__form {
-        max-width: 85%;
-        margin: 60px auto;
-    }
-    contact-wrap__form input[type="text"], .contact-wrap__form input[type="email"], .contact-wrap__form textarea {
-        max-width: none;
-    }
-    .contact-wrap__form input[type="text"], .contact-wrap__form input[type="email"], .contact-wrap__form textarea {
-        max-width: none;
-    }
-    .contact-wrap__form__group {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-    
-      .check-group {
-        flex-direction: column;  /* ← スマホでは縦並び */
-        align-items: flex-start;
-      }
-    /* 全て1カラム化 */
-    .contact-wrap__form__group {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-  
-    /* チェックボックスも縦並びに */
-    .check-group {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  
-    .check-group label {
-      min-width: auto;
-      margin-bottom: 6px;
-    }
-  
-    .contact-wrap__form__submit {
-      width: min(100%, 360px);
-    }
-    .check-group label {
+  .contact-wrap__form {
+    max-width: 85%;
+    margin: 60px auto;
+  }
+  .contact-wrap__form input[type="email"],
+  .contact-wrap__form textarea {
+    max-width: none;
+  }
+  .contact-wrap__form input[type="text"],
+  .contact-wrap__form input[type="email"],
+  .contact-wrap__form textarea {
+    max-width: none;
+  }
+  .contact-wrap__form__group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .check-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .contact-wrap__form__group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .check-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .check-group label {
+    min-width: auto;
+    margin-bottom: 6px;
+  }
+  .contact-wrap__form__submit {
+    width: min(100%, 360px);
+  }
+  .check-group label {
     width: 100%;
   }
-  /* 同意チェックの横並びレイアウト */
-.check-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.check-group label {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 0; /* 不要な下余白を消す */
-  width:100%;
-}
-
-.check-group .wpcf7-form-control-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.wpcf7-list-item-label {
-  margin-left:0;
-}
-.contact-wrap__form__submit {
-    font-size:18px;
-    display: block;     /* inline-block ではなく block に */
-  margin: 60px auto 40px auto;  /* 左右自動で中央寄せ */
-  min-width: 85%;
-  padding: 20px;
-  border-radius: 999px;
-  background: #111;
-  color: #fff;
-  font-weight: 700;
-  border: 2px solid #fff;
-  box-shadow: 0 6px 20px rgba(0,0,0,.35);
-  cursor: pointer;
-  transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+  .check-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 0px;
+    width: 100%;
+  }
+  .check-group .wpcf7-form-control-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wpcf7-list-item-label {
+    margin-left: 0px;
+  }
+  .contact-wrap__form__submit {
+    font-size: 18px;
+    display: block;
+    margin: 60px auto 40px;
+    min-width: 85%;
+    padding: 20px;
+    border-radius: 999px;
+    background: rgb(17, 17, 17);
+    color: rgb(255, 255, 255);
+    font-weight: 700;
+    border: 2px solid rgb(255, 255, 255);
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 20px;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.2s, opacity 0.2s;
   }
 }
