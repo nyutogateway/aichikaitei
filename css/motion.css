@@ -397,7 +397,9 @@ html.is-pt body::before { content: ""; position: fixed; inset: 0; z-index: 20002
   .card:hover .card__allow span { transform: translateX(6px); }
 }
 
-/* スマホ：小カードの矢印が legacy の left:15% で右にはみ出して切れていた → 大カードと同じ位置に */
+/* スマホ：小カードの矢印が legacy の left:15% で右にはみ出して切れていた → 大カードと同じ位置に
+   大カードの矢印も legacy の bottom:-5px で下にずれて下端に付いていた → 小カードと同じ高さに */
 @media screen and (max-width: 760px) {
-  .card .dli-arrow-right { left: auto; bottom: auto; }
+  .card .dli-arrow-right,
+  .card .dli-arrow-rightbig { left: auto; bottom: auto; }
 }
