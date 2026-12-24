@@ -91,6 +91,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: .04em;
 }
 .card.is-soon { cursor: default; }
+/* スマホ：大きいカードの写真を、下の小さいカードの写真と同じ大きさに
+   （写真の幅＝カードの半分－すき間の半分＝小カード1枚の幅。正方形にして、大カードの段の高さは写真に合わせる） */
+@media screen and (max-width: 760px) {
+  .voice-wrap__groupright__right__grid,
+  .voice-wrap__groupleft__right__grid {
+    grid-template-rows: auto repeat(10, var(--cell-h));
+  }
+  .voice-wrap__groupright__right__grid > [class*="card-big"],
+  .voice-wrap__groupleft__right__grid > [class*="card-big"] { height: auto; }
+  .voice-wrap__groupright__right__grid > [class*="card-big"],
+  .voice-wrap__groupleft__right__grid > [class*="card-big"] { grid-area: 1 / 1 / span 1 / span 4; }
+  .voice-wrap__groupright__right__grid > [class*="card-small1"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small1"] { grid-area: 2 / 1 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small2"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small2"] { grid-area: 2 / 3 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small3"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small3"] { grid-area: 7 / 1 / span 5 / span 2; }
+  .voice-wrap__groupright__right__grid > [class*="card-small4"],
+  .voice-wrap__groupleft__right__grid > [class*="card-small4"] { grid-area: 7 / 3 / span 5 / span 2; }
+  .card__imgwrap--big { flex: none; width: calc(50% - var(--gap) / 2); height: auto; aspect-ratio: 1 / 1; }
+}
 /* スマホ：ホバーの代わりに、カードが画面の中央に来たら写真を切り替える（motion.js が .is-center を付ける） */
 @media (hover: none) {
   .card.is-center .card__imgwrap img.is-hover { opacity: 1; }
