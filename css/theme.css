@@ -496,9 +496,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media screen and (max-width: 780px) {
   .about-wrap__body__block__left img,
   .about-wrap__body__block2__left img {
-    width: 90%;
-    margin: 0 auto 20px !important; /* 旧CSSが !important で左右どちらかに寄せているため */
+    /* スマホは写真を画面の横幅いっぱいに（本文の左右の余白を打ち消す） */
+    width: 100vw;
+    max-width: none;
+    margin: 0 calc(50% - 50vw) 24px !important; /* 旧CSSが !important で左右どちらかに寄せているため */
   }
+  /* 見出しも本文の横幅いっぱいに左寄せ（中央に縮んで寄っていた）。
+     赤い印は h2::before の細い線。旧CSSの旗形（見出しの ::before）は左へずらすと見えてしまうので消す */
+  .top + .about .about-wrap__body__title,
+  .top + .about .about-wrap__body__title2 {
+    align-self: stretch;
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .top + .about .about-wrap__body__title::before,
+  .top + .about .about-wrap__body__title2::before { display: none; }
 }
 
 /* 7-5b. 新しい投稿（functions.php の aichi_is_new_style_post）
